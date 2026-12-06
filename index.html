@@ -1,0 +1,2746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#173F2F" />
+<title>陪你上岸 · 家庭财务体检</title>
+<style>
+  :root{
+    --bg:#F4F2EC; --surface:#FFF; --surface-subtle:#FAF9F5;
+    --primary:#173F2F; --primary-light:#255C46; --primary-soft:#E6F0EB;
+    --accent:#C24E2A; --accent-soft:#FDECE6;
+    --warning:#8A5B00; --warning-soft:#FEF6E0;
+    --blue:#1D4ED8; --blue-soft:#EBF2FF;
+    --text:#1A1F1C; --text-secondary:#4E5852; --border:#DDD9CE;
+    --radius:14px;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;
+    padding-bottom:calc(48px + var(--safe-b))}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .pos{color:var(--primary)} .neg{color:var(--accent)} .info{color:var(--blue)}
+  .muted{color:var(--text-secondary)} .soft-c{color:#C97A1A}
+
+  .btn{border:1px solid var(--border);background:var(--surface);color:var(--text);
+    padding:8px 12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer}
+  .btn:hover{background:#EFECE4}
+  .btn.danger{color:var(--accent);border-color:#E8C5B8;background:#FFF9F7}
+  .btn-primary{width:100%;padding:13px;border:none;border-radius:10px;background:var(--primary);
+    color:#FFF;font-size:15px;font-weight:700;cursor:pointer;margin-top:6px;min-height:48px}
+  .btn-primary:hover{background:var(--primary-light)}
+  .btn-soft{background:var(--primary-soft);color:var(--primary);border:1px solid #B7D5C6;
+    padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .btn-rm{background:var(--accent-soft);color:var(--accent);border:none;padding:7px 10px;
+    border-radius:7px;font-size:12px;font-weight:700;cursor:pointer}
+
+  header{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40;padding:12px 16px}
+  .header-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .title{font-size:19px;font-weight:800;color:var(--primary)}
+  .sub{font-size:12px;color:var(--text-secondary);margin-top:1px}
+  .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .select-pill{border:1px solid #BDD8CA;background:var(--primary-soft);color:var(--primary);
+    padding:8px 12px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .container{max-width:1200px;margin:0 auto;padding:14px 16px}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .card-title{font-size:16.5px;font-weight:800}
+  .card-desc{font-size:12.5px;color:var(--text-secondary)}
+  .stack{display:flex;flex-direction:column;gap:10px}
+
+  .progress-banner{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:14px 16px;margin-bottom:14px}
+  .progress-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .progress-title{font-size:14px;font-weight:800;color:var(--primary)}
+  .progress-meta{font-size:12.5px;color:var(--text-secondary)}
+  .progress-track{height:10px;background:#EAE6DC;border-radius:999px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),#2E7D5B);border-radius:999px;transition:width .25s ease}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  .kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+  .kpi-card.is-warn{border-color:#E8CF96;background:#FFFDF6}
+  .kpi-card.is-alert{border-color:#E8C5B8;background:#FFFAF8}
+  .kpi-label{font-size:12.5px;color:var(--text-secondary);font-weight:600}
+  .kpi-val{font-size:22px;font-weight:800;margin:5px 0 3px;line-height:1.25;word-break:break-all}
+  .kpi-sub{font-size:12px;color:var(--text-secondary)}
+
+  .conclusion-card{background:linear-gradient(180deg,#FFF 0%,#FAFAF6 100%);
+    border:1px solid var(--border);border-left:5px solid var(--primary);border-radius:var(--radius);
+    padding:16px 18px;margin-bottom:14px}
+  .conclusion-card.alert{border-left-color:var(--accent)}
+  .conclusion-card.soft{border-left-color:#D98A2B}
+  .concl-title{font-size:15.5px;font-weight:800;color:var(--primary);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .concl-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .concl-list li{display:flex;gap:9px;align-items:flex-start;font-size:14px;line-height:1.55}
+  .concl-list li .ico{flex:0 0 auto;font-size:15px}
+  .snap-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px}
+  .snap-item{background:var(--surface-subtle);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+  .snap-label{font-size:11.5px;color:var(--text-secondary);font-weight:600}
+  .snap-val{font-size:16px;font-weight:800;margin-top:2px}
+  .snap-sub{font-size:11px;color:var(--text-secondary);margin-top:1px}
+
+  .milestone-wrap{margin-top:14px;padding-top:12px;border-top:1px dashed var(--border)}
+  .milestone-title{font-size:13.5px;font-weight:800;color:var(--primary);margin-bottom:8px}
+  .milestone-item{display:flex;gap:10px;padding:6px 0;position:relative}
+  .milestone-item:not(:last-child)::before{content:"";position:absolute;left:5px;top:20px;bottom:-6px;width:2px;background:var(--border)}
+  .milestone-dot{flex:0 0 12px;width:12px;height:12px;border-radius:50%;background:var(--primary);margin-top:4px;position:relative;z-index:1;box-shadow:0 0 0 3px var(--surface)}
+  .milestone-body{flex:1;min-width:0}
+  .milestone-date{font-size:11.5px;color:var(--text-secondary)}
+  .milestone-name{font-size:13.5px;font-weight:700}
+  .milestone-desc{font-size:12px;color:var(--text-secondary);margin-top:1px}
+
+  .smooth-advice{margin-top:14px;padding-top:12px;border-top:1px dashed var(--border)}
+  .smooth-advice summary{cursor:pointer;font-size:13.5px;font-weight:800;color:#8A5B00;list-style:none;
+    background:var(--warning-soft);padding:9px 12px;border-radius:8px;border:1px solid #E8CF96}
+  .smooth-advice summary::-webkit-details-marker{display:none}
+  .smooth-advice summary::before{content:"▸ ";color:var(--warning)}
+  .smooth-advice[open] summary::before{content:"▾ "}
+  .smooth-body{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+  .smooth-month{background:var(--surface-subtle);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+  .smooth-month-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;margin-bottom:6px;flex-wrap:wrap}
+  .smooth-month ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:4px}
+  .smooth-month li{font-size:12.5px;line-height:1.55;padding-left:16px;position:relative;color:var(--text-secondary)}
+  .smooth-month li::before{content:"→ ";position:absolute;left:0;color:var(--primary);font-weight:700}
+  .smooth-tip{background:var(--primary-soft);border:1px solid #BDD8CA;border-radius:10px;padding:10px 12px;
+    font-size:12.5px;color:var(--primary);line-height:1.6}
+
+  /* 信用卡周转规划网格 */
+  .cc-plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:10px}
+  .cc-plan-card{border:1px solid var(--border);background:var(--surface-subtle);border-radius:11px;padding:11px 13px;display:flex;flex-direction:column;gap:6px}
+  .cc-plan-card.is-best{border-color:#93C5AE;background:#F4FAF7}
+  .cc-plan-card.is-avoid{border-color:#E8C5B8;background:#FFF9F7}
+  .cc-plan-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+  .cc-plan-name{font-weight:800;font-size:14px}
+  .cc-plan-meta{font-size:12px;color:var(--text-secondary);line-height:1.5}
+  .cc-plan-tip{font-size:12px;font-weight:600;padding:5px 8px;border-radius:7px;background:#FFF;border:1px solid #ECE8DF;line-height:1.45}
+  .cc-bar{height:6px;background:#E5E1D6;border-radius:999px;overflow:hidden;margin-top:2px}
+  .cc-bar-fill{height:100%;border-radius:999px}
+
+  .alert-banner{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:12px 16px;margin-bottom:14px;border-left:5px solid var(--warning)}
+  .alert-banner.red{border-left-color:var(--accent);background:#FFF8F5}
+  .alert-banner.yellow{border-left-color:var(--warning);background:#FFFDF6}
+  .alert-banner.ok{border-left-color:var(--primary);background:#F5FAF7}
+  .alert-banner-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-bottom:8px;flex-wrap:wrap}
+  .alert-list{display:flex;flex-direction:column;gap:6px}
+  .alert-item{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    background:#FFF;border:1px solid var(--border);border-radius:10px;padding:9px 12px;flex-wrap:wrap}
+  .alert-item.is-red{border-color:#E8C5B8;background:#FFF8F5}
+  .alert-item.is-yellow{border-color:#E8CF96;background:#FFFDF6}
+  .alert-info{flex:1;min-width:0}
+  .alert-name{font-weight:700;font-size:13.5px}
+  .alert-meta{font-size:11.5px;color:var(--text-secondary);margin-top:2px}
+  .alert-btns{display:flex;gap:6px;flex-wrap:wrap}
+  .btn-paid{background:var(--primary);color:#FFF;border:none;border-radius:8px;
+    padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .btn-paid:hover{background:var(--primary-light)}
+  .btn-skip{background:#FFF;color:var(--warning);border:1px solid #E8CF96;border-radius:8px;
+    padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .btn-skip:hover{background:var(--warning-soft)}
+  .alert-banner-foot{margin-top:8px;font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+  .nav-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .nav-tabs{display:flex;gap:8px}
+  .nav-btn{padding:10px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);
+    color:var(--text-secondary);font-size:14.5px;font-weight:700;cursor:pointer}
+  .nav-btn.active{background:var(--primary);color:#FFF;border-color:var(--primary)}
+  .seg-group{display:flex;background:#E5E1D6;padding:4px;border-radius:10px;gap:4px}
+  .seg-btn{border:none;background:transparent;padding:7px 14px;border-radius:8px;font-size:13.5px;
+    font-weight:700;color:var(--text-secondary);cursor:pointer}
+  .seg-btn.active{background:var(--surface);color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .panel{display:none} .panel.active{display:block}
+
+  .two-col{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:14px}
+  .ledger-col{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}
+
+  .legend{display:flex;gap:12px;font-size:12px;color:var(--text-secondary);font-weight:600;flex-wrap:wrap}
+  .dot{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+  .line-sample{width:14px;height:3px;display:inline-block;margin-right:5px;vertical-align:3px}
+  .inspect-bar{background:var(--surface-subtle);border:1px dashed var(--border);border-radius:10px;
+    padding:8px 12px;margin-bottom:8px;font-size:13px;display:flex;justify-content:space-between;
+    align-items:center;gap:8px;flex-wrap:wrap}
+  .chart-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  svg.viz{display:block;touch-action:pan-x pan-y;height:auto}
+  .chart-hint{display:none;text-align:center;font-size:11px;color:var(--text-secondary);margin-top:4px}
+
+  .item-card{border:1px solid var(--border);background:var(--surface-subtle);border-radius:12px;
+    padding:12px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .item-card.urgent-red{border-color:var(--accent);background:#FFF8F5}
+  .item-card.urgent-yellow{border-color:#E8CF96;background:#FFFDF6}
+  .item-title{font-size:14.5px;font-weight:700}
+  .item-meta{font-size:12px;color:var(--text-secondary);margin-top:4px;line-height:1.55}
+  .item-amount{font-size:15px;font-weight:800;text-align:right;white-space:nowrap}
+  .item-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:0 0 auto}
+
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;
+    margin-right:5px;margin-bottom:4px;line-height:1.5}
+  .pill.ok{background:var(--primary-soft);color:var(--primary)}
+  .pill.warn{background:var(--accent-soft);color:var(--accent)}
+  .pill.amber{background:var(--warning-soft);color:var(--warning)}
+  .pill.blue{background:var(--blue-soft);color:var(--blue)}
+  .pill.neutral{background:#EAE6DC;color:var(--text-secondary)}
+  .pill.flex{background:#FDEBD7;color:#9A5A00}
+  .pill.urgent-red{background:#FCD5C9;color:var(--accent)}
+  .pill.urgent-yellow{background:#FBEFC8;color:var(--warning)}
+  .pill.paid{background:#DDF0E5;color:#1F6E43}
+  .pill.skip{background:#FEF6E0;color:var(--warning)}
+  .sub-inst-wrap{margin-top:7px;display:flex;flex-wrap:wrap;gap:5px}
+  .sub-inst-tag{font-size:11px;background:#FFF;border:1px solid var(--border);border-radius:8px;
+    padding:3px 8px;color:var(--text)}
+
+  .table-box{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+  table.m-table{width:100%;border-collapse:collapse;font-size:13px;min-width:800px;background:#FFF}
+  table.m-table th,table.m-table td{padding:10px 11px;border-bottom:1px solid #ECE8DF;text-align:right}
+  table.m-table th:first-child,table.m-table td:first-child{text-align:left;position:sticky;left:0;background:#FFF;font-weight:700;z-index:1}
+  table.m-table thead th{background:#F2EFE7;color:var(--text-secondary);font-size:12px;font-weight:700}
+  table.m-table tbody tr.m-row{cursor:pointer}
+  table.m-table tbody tr.m-row:hover{background:#F8F7F2}
+  table.m-table tbody tr.m-row.is-gap{background:#FFF8F5}
+  table.m-table tbody tr.m-row.is-gap td:first-child{background:#FFF8F5}
+  table.m-table tbody tr.m-row.is-soft{background:#FFFBF3}
+  table.m-table tbody tr.m-row.is-soft td:first-child{background:#FFFBF3}
+  table.m-table tbody tr.m-row.is-tight{background:#FFFDF6}
+  table.m-table tbody tr.m-row.is-tight td:first-child{background:#FFFDF6}
+  .detail-drawer td{background:#FAF9F4 !important;text-align:left !important;padding:12px 14px !important;font-size:12px}
+  .ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:8px}
+  .ev-chip{background:#FFF;border:1px solid var(--border);border-radius:8px;padding:6px 10px;
+    display:flex;justify-content:space-between;gap:8px;font-size:12px}
+  .ev-chip.is-flex{border-color:#F0D2AE;background:#FFFBF5}
+  .ev-chip.is-paid{border-color:#B8DCC5;background:#F3FAF5}
+  .ev-chip.is-skip{border-color:#E8CF96;background:#FFFDF6}
+
+  .month-cards{display:none;flex-direction:column;gap:10px}
+  .month-card{background:#FFF;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .month-card.is-gap{border-color:#E8C5B8;background:#FFFAF8}
+  .month-card.is-soft{border-color:#F0D2AE;background:#FFFBF3}
+  .month-card.is-tight{border-color:#E8CF96;background:#FFFDF6}
+  .month-card summary{padding:12px 14px;cursor:pointer;list-style:none;display:flex;
+    justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:13.5px}
+  .month-card summary::-webkit-details-marker{display:none}
+  .mc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px 12px}
+  .mc-grid div{display:flex;flex-direction:column;gap:2px}
+  .mc-grid label{font-size:11px;color:var(--text-secondary);font-weight:600}
+  .mc-grid b{font-size:13.5px;font-weight:800;font-family:var(--mono)}
+  .mc-detail{padding:0 14px 14px;border-top:1px dashed var(--border)}
+
+  .f-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .f-group{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .f-group.full{grid-column:1/-1}
+  .f-group label{font-size:12.5px;font-weight:700;color:var(--text-secondary)}
+  .f-group input,.f-group select{padding:9px 12px;border:1px solid var(--border);border-radius:9px;
+    font-size:15px;background:#FFF;color:var(--text);width:100%;min-height:42px}
+  .chk-label{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;cursor:pointer;padding-top:4px;line-height:1.5}
+  .chk-label input{width:18px;height:18px;flex:0 0 auto;margin-top:2px}
+  .field-hint{font-size:11px;color:var(--text-secondary);margin-top:2px;line-height:1.45}
+  .entry-form{display:grid}
+
+  details.adv{border:1px solid var(--border);border-radius:10px;background:var(--surface-subtle);padding:10px 13px;margin-top:6px}
+  details.adv summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--text-secondary);list-style:none}
+  details.adv summary::-webkit-details-marker{display:none}
+  details.adv summary::before{content:"▸ ";color:var(--primary)}
+  details.adv[open] summary::before{content:"▾ "}
+  details.adv .adv-body{margin-top:10px;font-size:12.5px;color:var(--text-secondary);line-height:1.7}
+  details.adv .adv-body ul{padding-left:18px}
+
+  .inst-panel{border:1px solid #D7D2C5;background:var(--surface-subtle);border-radius:12px;padding:11px}
+  .inst-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .inst-summary{font-size:12px;color:var(--primary);background:var(--primary-soft);
+    padding:7px 10px;border-radius:8px;margin-bottom:8px;font-weight:600}
+  .inst-row{display:grid;grid-template-columns:1.3fr .9fr .7fr .7fr .9fr auto;gap:7px;align-items:center;
+    background:#FFF;border:1px solid var(--border);border-radius:9px;padding:8px;margin-bottom:8px}
+  .inst-row input,.inst-row select{padding:7px 8px;font-size:14px;min-width:0;min-height:38px}
+
+  .cash-strip{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;overflow:hidden}
+  .cash-summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;gap:10px;font-size:13.5px}
+  .cash-summary::-webkit-details-marker{display:none}
+  .cash-summary-label{color:var(--text-secondary);font-weight:600}
+  .cash-summary-val{font-weight:800;color:var(--primary);font-size:15px;flex:1}
+  .cash-summary-hint{font-size:11.5px;color:var(--text-secondary);border:1px solid var(--border);border-radius:6px;padding:2px 8px}
+  .cash-strip[open] .cash-summary-hint{display:none}
+  .cash-body{padding:0 14px 14px;border-top:1px dashed var(--border)}
+  .cash-inputs{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:12px}
+  .cash-field{display:flex;align-items:center;gap:8px}
+  .cash-field label{font-size:13px;font-weight:700}
+  .cash-field input{width:130px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;
+    font-size:16px;font-weight:700;background:var(--surface-subtle)}
+  .cash-total{font-size:14px;font-weight:800;color:var(--primary)}
+  .cash-tip{font-size:11.5px;color:var(--text-secondary);max-width:520px;margin-top:8px}
+
+  .paid-list{display:flex;flex-direction:column;gap:6px}
+  .paid-row{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    background:var(--surface-subtle);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px}
+  .paid-row-info{flex:1;min-width:0}
+  .paid-row-name{font-weight:700;font-size:12.5px}
+  .paid-row-meta{font-size:11px;color:var(--text-secondary);margin-top:1px}
+  .paid-row-amt{font-weight:800;font-family:var(--mono)}
+  .paid-row-undo{background:#FFF;border:1px solid var(--border);border-radius:6px;
+    padding:4px 8px;font-size:11px;font-weight:700;color:var(--text-secondary);cursor:pointer}
+
+  .act-col{display:flex;flex-direction:column;gap:6px;min-width:66px}
+  .act-btn{padding:8px 10px;font-size:12px;font-weight:600;border-radius:8px;
+    border:1px solid var(--border);background:#FFF;cursor:pointer;min-height:38px}
+  .act-btn.ext{background:var(--warning-soft);color:var(--warning);border-color:#E8CF96}
+  .act-btn.del{color:var(--accent)}
+
+  .ledger-group-title{font-size:12px;font-weight:800;color:var(--text-secondary);margin:4px 0 6px}
+  .ledger-group-title:not(:first-child){margin-top:16px}
+
+  footer.data-footer{max-width:1200px;margin:20px auto 0;padding:0 16px}
+  .footer-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .footer-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}
+  .footer-actions .btn{flex:1;min-width:90px;min-height:42px}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;
+    justify-content:center;align-items:center;z-index:100;padding:16px}
+  .modal-bg.open{display:flex}
+  .modal-box{background:var(--surface);border-radius:16px;border:1px solid var(--border);
+    width:100%;max-width:760px;max-height:90vh;overflow-y:auto;padding:20px;-webkit-overflow-scrolling:touch}
+  .modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+
+  .glossary-item{padding:10px 0;border-bottom:1px dashed var(--border)}
+  .glossary-item:last-child{border-bottom:none}
+  .glossary-item dt{font-weight:800;color:var(--primary);font-size:13.5px}
+  .glossary-item dd{font-size:13px;color:var(--text-secondary);margin-top:3px;line-height:1.65}
+
+  @media (max-width:1080px){ .kpi-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:980px){ .two-col,.ledger-col{grid-template-columns:1fr} }
+  @media (max-width:640px){
+    body{font-size:14.5px;padding-bottom:calc(40px + var(--safe-b))}
+    header{padding:10px 12px}
+    .title{font-size:16.5px}
+    .sub{font-size:11px}
+    .header-actions{width:100%;gap:6px}
+    .header-actions .select-pill{flex:1;min-width:0;padding:9px 10px;font-size:13px}
+    .header-actions .btn{padding:9px 10px;font-size:13px}
+    .container{padding:10px 12px}
+    .kpi-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+    .kpi-card{padding:11px 12px}
+    .kpi-label{font-size:11px}
+    .kpi-val{font-size:17px}
+    .kpi-sub{font-size:10.5px;line-height:1.4}
+    .snap-row{grid-template-columns:repeat(2,1fr);gap:8px}
+    .snap-item{padding:8px 10px}
+    .snap-val{font-size:14px}
+    .nav-tabs{width:100%;gap:6px}
+    .nav-btn{flex:1;padding:10px 8px;font-size:14px;text-align:center}
+    .seg-group{width:100%}
+    .seg-btn{flex:1;text-align:center;padding:8px 6px}
+    .card{padding:13px 12px}
+    .card-title{font-size:15px}
+    .card-desc{font-size:11.5px}
+    .chart-hint{display:block}
+    .f-grid{grid-template-columns:1fr;gap:10px}
+    .f-group input,.f-group select{font-size:16px;min-height:44px}
+    .inst-row{grid-template-columns:1fr 1fr;gap:6px;padding:7px}
+    .inst-row .btn-rm{grid-column:1/-1}
+    .btn-primary{min-height:50px;font-size:15.5px}
+    .item-card{flex-direction:column;align-items:stretch;gap:10px;padding:12px}
+    .item-amount{text-align:left;font-size:15px}
+    .item-actions{flex-direction:row;width:100%;justify-content:flex-end}
+    .act-col{flex-direction:row;width:100%;min-width:0}
+    .act-btn{flex:1;min-height:42px;font-size:13px}
+    .table-box{display:none}
+    .month-cards{display:flex}
+    .modal-bg{padding:0;align-items:flex-end}
+    .modal-box{max-height:92vh;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + var(--safe-b))}
+    .modal-foot{position:sticky;bottom:0;background:var(--surface);padding-top:10px;margin-top:14px}
+    .modal-foot .btn,.modal-foot .btn-primary{flex:1;padding:11px 12px}
+    .cash-inputs{flex-direction:column;align-items:stretch;gap:10px}
+    .cash-field{justify-content:space-between}
+    .cash-field input{width:45%;min-width:120px;font-size:16px}
+    .cash-total{text-align:right}
+    footer.data-footer{padding:0 12px}
+    .footer-actions .btn{min-height:44px;font-size:13px}
+    .alert-item{padding:9px 10px}
+    .alert-btns{width:100%}
+    .btn-paid,.btn-skip{flex:1}
+  }
+  @media (max-width:400px){
+    .kpi-grid{grid-template-columns:1fr}
+    .mc-grid{grid-template-columns:1fr 1fr}
+    .mc-grid div:last-child{grid-column:1/-1}
+  }
+
+/* 2026 · 全站体验升级 */
+:root{--bg:#f1f4f1;--surface:#fff;--surface-subtle:#f6f8f5;--primary:#164b3d;--primary-light:#246b56;--primary-soft:#e5f2ea;--text:#20342d;--text-secondary:#54665e;--border:#dce5df;--accent:#a64135;--accent-soft:#faeee9;--radius:18px}
+body{background:linear-gradient(160deg,#e8f0e9 0,#f5f6f2 440px);line-height:1.65} header{background:#fff;box-shadow:0 3px 20px #193c2810;padding:15px 20px;position:relative}.header-inner,.container,footer.data-footer{max-width:1280px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:var(--primary);color:#fff;flex:none}.title{font-size:22px;letter-spacing:.07em}.sub{font-size:12px}.container{padding:22px 20px}.welcome{position:relative;overflow:hidden;background:linear-gradient(120deg,#153e34,#24634e);color:white;padding:26px 30px;border-radius:22px;margin-bottom:20px;box-shadow:0 12px 30px #163e3420}.welcome:after{content:'';position:absolute;right:-50px;top:-125px;width:310px;height:310px;border:1px solid #ffffff26;border-radius:50%;box-shadow:0 0 0 32px #ffffff0b,0 0 0 65px #ffffff08;pointer-events:none}.eyebrow{font-size:11px;letter-spacing:.16em;font-weight:700;color:#b7deca}.welcome h1{font-size:28px;line-height:1.35;margin:8px 0 9px;font-weight:750}.welcome p{max-width:680px;color:#e0eee5;font-size:14px}.welcome-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:17px;font-size:12px;color:#d9eee1}.welcome-meta span{border:1px solid #ffffff38;border-radius:99px;padding:4px 10px}.nav-bar{padding:8px;background:#fff;border:1px solid var(--border);border-radius:15px;margin-bottom:18px}.nav-btn{border:0;min-height:44px}.nav-btn.active{box-shadow:0 3px 10px #164b3d24}.seg-group{background:#edf1ed}.card,.kpi-card,.conclusion-card,.progress-banner,.alert-banner,.footer-card{box-shadow:0 3px 14px #254c3510;border-color:var(--border)}.card{padding:21px;margin-bottom:18px}.card-title{letter-spacing:.015em;color:#203d33}.card-desc{line-height:1.65;margin-top:3px}.kpi-grid{gap:14px;margin-bottom:18px}.kpi-card{padding:20px;min-width:0}.kpi-val{font-size:25px;word-break:normal;overflow-wrap:anywhere;letter-spacing:-.045em}.kpi-sub{line-height:1.5}.mono{font-family:inherit;font-variant-numeric:tabular-nums}.conclusion-card{padding:22px;border-left-width:4px;background:#fff}.concl-title{font-size:18px}.concl-list li{padding:8px 0}.snap-item{border:0;background:#f2f6f2;padding:13px}.milestone-wrap{margin-top:18px}.milestone-item{padding:9px 0}.btn,.btn-soft,.act-btn,.btn-paid,.btn-skip{transition:background .15s,box-shadow .15s;min-height:40px}.btn-primary{background:var(--primary);border-radius:12px}.f-group input,.f-group select{border-radius:11px;min-height:46px}.f-group input:focus,.f-group select:focus{border-color:#337b5f;outline:2px solid #b8deca;outline-offset:1px}button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #79b69c;outline-offset:3px}.item-card,.cc-plan-card{background:#f8faf7}.pill{border-radius:99px}.footer-card{padding:20px}.footer-note{font-size:12px;color:var(--text-secondary);line-height:1.7;margin:14px 4px 0}.empty-guide{padding:14px;background:#edf5ef;border-radius:12px;margin-top:12px;font-size:14px}.empty-guide .btn{margin-top:10px;color:var(--primary)}.risk-note{padding:11px 13px;border-radius:10px;background:#f5f4ed;color:#645629;font-size:12.5px;margin:0 0 12px}.modal-box{box-shadow:0 20px 70px #142c2840}.section-label{color:var(--text-secondary);font-size:11px;font-weight:700;letter-spacing:.1em;margin-bottom:8px}.alert-banner.red{border-left-color:var(--accent)}.kpi-card.is-alert{border-color:#ead3ca}.cc-plan-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}.item-card>*{min-width:0}.item-title,.alert-name,.cc-plan-name{overflow-wrap:anywhere}
+@media(max-width:640px){header{padding:12px 14px}.title{font-size:19px}.brand-mark{width:38px;height:38px}.container{padding:14px 12px}.welcome{padding:22px 18px;border-radius:18px;margin-bottom:14px}.welcome h1{font-size:23px}.welcome p{font-size:13px}.welcome-meta{gap:6px;font-size:11px}.nav-bar{padding:6px;gap:6px}.nav-btn{font-size:13px}.card,.conclusion-card{padding:15px}.kpi-grid{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-card{padding:12px}.kpi-val{font-size:19px}.kpi-sub{font-size:11px}.snap-row{grid-template-columns:repeat(2,minmax(0,1fr))}.snap-item{padding:10px}.snap-val{overflow-wrap:anywhere}.footer-card{padding:15px}.concl-title{font-size:16px}.btn,.btn-soft,.btn-paid,.btn-skip{min-height:44px}}@media(max-width:340px){.kpi-grid{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+#actionPlan{padding:24px;background:linear-gradient(145deg,#fff,#f0f7f2);border:1px solid #c6d9cd}#actionPlan h2{font-size:clamp(21px,4vw,30px);color:var(--primary);margin:6px 0 8px}#actionPlan h3{font-size:15px;color:var(--primary);margin:12px 0 6px}#actionPlan p{font-size:13px;margin:7px 0;color:var(--text-secondary)}.action-kicker{font-weight:800;letter-spacing:.12em;font-size:12px;color:var(--primary)}.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}.action-grid>div{background:#fff;border:1px solid #dbe5df;border-radius:14px;padding:14px}.action-row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;border-bottom:1px solid #e2eae4;padding:8px 0;font-size:13px}.action-row b{font-variant-numeric:tabular-nums;text-align:right}#actionPlan .btn-soft{margin-top:12px}@media(max-width:650px){.action-grid{grid-template-columns:1fr}#actionPlan{padding:15px}}
+ .period-box{margin-top:10px;border-top:1px solid var(--border);padding-top:8px;font-size:12px;display:grid;gap:8px}.period-row{padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px}.period-row .alert-btns{margin-top:6px}.period-row .btn-paid{color:#fff!important}.period-row .btn-skip{color:#805300!important} </style>
+<meta name="robots" content="noindex,nofollow,noarchive">
+
+<style>
+/* Explicit foreground colors for ledger actions, including mobile browsers. */
+.act-col .act-btn{color:#173f2f;-webkit-text-fill-color:#173f2f;background:#edf5ef;border:1px solid #b8d6c5;font-weight:700;min-height:44px;white-space:nowrap;opacity:1;}
+.act-col .act-btn.ext{color:#805400;-webkit-text-fill-color:#805400;background:#fff6e2;border-color:#e8cf96;}
+.act-col .act-btn.del{color:#a33e2a;-webkit-text-fill-color:#a33e2a;background:#fff9f7;border-color:#e8c5b8;}
+@media(max-width:640px){.act-col{display:flex;gap:8px;flex-wrap:wrap}.act-col .act-btn{flex:1 1 80px}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#173f2f">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand"><div class="brand-mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M4 24h24M6 20l8-10 5 6 7-10M20 6h6v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="title">陪你上岸</div><div class="sub">家庭财务规划 · 每一步都算数</div></div></div>
+    <div class="header-actions">
+      <select id="memberFilter" aria-label="选择家庭成员视图" class="select-pill">
+        <option value="ALL">家庭合并（L + Y）</option>
+        <option value="本人">仅看：L</option>
+        <option value="配偶">仅看：Y</option>
+      </select>
+      <button type="button" class="btn" data-act="open-glossary">? 名词解释</button>
+    </div>
+  </div>
+</header>
+
+<main class="container"><section class="welcome" aria-label="欢迎"><div class="eyebrow">YOUR FINANCIAL COMPANION / 家庭财务规划</div><h1>把复杂的账，变成清晰的下一步。</h1><p>从今天手头的资金，到下一笔还款，再到未来的债务目标。先照顾好日常生活，再按自己的节奏逐步改善财务状况。</p><div class="welcome-meta"><span>本地账本 · 无需登录</span><span>金额单位：人民币</span><span>预测并非还款承诺</span></div></section>
+  <div class="nav-bar">
+    <div class="nav-tabs" aria-label="主要功能">
+      <button class="nav-btn active" data-tab="overview">财务总览</button>
+      <button class="nav-btn" data-tab="ledger">家庭账本</button>
+    </div>
+    <div class="seg-group" id="horizonGroup">
+      <button class="seg-btn active" data-h="all">全周期</button>
+      <button class="seg-btn" data-h="90">近 90 天</button>
+    </div>
+  </div>
+
+  <section id="actionPlan" class="card" aria-live="polite"></section>
+  <div id="fundPool" class="card" aria-live="polite"></div>
+  <div class="card card-desc">账单口径升级：当期待还已含本期分期，待出账单也按含分期总额填写。旧版逐笔分期还款记录请核对并撤销重复项；本版不会自动删除历史流水。</div>
+
+  <div id="progressBanner" class="progress-banner" style="display:none;"></div>
+  <div id="alertBanner" class="alert-banner" style="display:none;"></div>
+  <div id="conclusionCard" class="conclusion-card"></div>
+
+  <section id="tab-overview" class="panel active">
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="card" id="ccStrategyCard" style="display:none;">
+      <div class="card-head">
+        <div>
+          <div class="card-title">信用卡账期与额度参考</div>
+          <div class="card-desc">根据已填写的账单日、还款日与额度提供参考，不代表银行承诺或新增借款能力。</div>
+        </div>
+        <div class="mono" id="ccAvailSummary" style="font-size:13px;font-weight:700;color:var(--primary);"></div>
+      </div>
+      <div id="ccStrategyBody"></div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title" id="gapTitle">现金余额与剩余债务</div>
+              <div class="card-desc">左柱=月末现金，右柱=剩余非房贷债务</div>
+            </div>
+            <div class="legend">
+              <span><i class="dot" style="background:#173F2F;"></i>现金转正</span>
+              <span><i class="dot" style="background:#C24E2A;"></i>硬缺口</span>
+              <span><i class="dot" style="background:#D98A2B;"></i>可协商缺口</span>
+              <span><i class="dot" style="background:#8B2E1B;"></i>刚性债务</span>
+              <span><i class="dot" style="background:#E8A87C;"></i>柔性债务</span>
+            </div>
+          </div>
+          <div class="inspect-bar">
+            <span id="gapPrompt">点击或悬停图表查看具体月份</span>
+            <span class="mono" id="gapDetail">--</span>
+          </div>
+          <div class="chart-scroll"><svg id="gapSvg" class="viz" role="img" aria-label="现金余额和剩余债务图"></svg></div>
+          <div class="chart-hint">← 左右滑动查看 →</div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title" id="roadTitle">债务清零进度</div>
+              <div class="card-desc">对照预计现金余额与剩余债务；交叉不代表债务已结清。</div>
+            </div>
+            <div class="legend">
+              <span><i class="line-sample" style="background:#173F2F;"></i>现金余额</span>
+              <span><i class="line-sample" style="background:#8B2E1B;"></i>刚性债务</span>
+              <span><i class="line-sample" style="background:#D98A2B;"></i>柔性债务</span>
+            </div>
+          </div>
+          <div class="inspect-bar">
+            <span id="roadPrompt">点击或悬停查看余额与债务</span>
+            <span class="mono" id="roadDetail">--</span>
+          </div>
+          <div class="chart-scroll"><svg id="roadSvg" class="viz" role="img" aria-label="债务变化趋势图"></svg></div>
+          <div class="chart-hint">← 左右滑动查看 →</div>
+        </div>
+      </div>
+
+      <div class="card" style="height:fit-content;">
+        <div class="card-head">
+          <div>
+            <div class="card-title" id="payoffTitle">债务清零排期</div>
+            <div class="card-desc">信用卡按“账单 + 分期”计，不虚增整卡额度差</div>
+          </div>
+        </div>
+        <div id="payoffList" class="stack"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title" id="monthTableTitle">每月现金流与缺口</div>
+          <div class="card-desc">点任意月份展开当月每一笔收入和扣款</div>
+        </div>
+      </div>
+
+      <div class="table-box">
+        <table class="m-table">
+          <thead>
+            <tr>
+              <th>月份</th><th>当月净现金流</th><th>月末现金</th>
+              <th>硬缺口</th><th>可协商缺口</th><th>月末非房贷债务</th><th>状态</th>
+            </tr>
+          </thead>
+          <tbody id="monthTableBody"></tbody>
+        </table>
+      </div>
+      <div id="monthCards" class="month-cards"></div>
+
+      <details class="adv">
+        <summary>推算口径与假设（点开看）</summary>
+        <div class="adv-body">
+          <ul>
+            <li>收入按固定日期到账，不含奖金、提成、失业等波动；</li>
+            <li><b>信用卡按当期待还、待出账单及其后各期分期计算（不重复相加）</b>；总额度与可用额度仅用于评估周转缓冲空间与控额红线，不虚增当期应还；</li>
+            <li>待出账单（unbilled）在账单日转入本期账单，再在还款日扣款；</li>
+            <li>房贷月供计入支出，但不计入非房贷债务清零目标；</li>
+            <li><b>已还本期</b>：从期初现金扣掉，未来不再重复扣这一期；</li>
+            <li><b>跳过本期</b>：仅调整工具内提醒和测算，不等于实际获准延期；</li>
+            <li>不计罚息、违约金、提前还款。</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="tab-ledger" class="panel">
+    <div class="ledger-col">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">添加账目</div>
+            <div class="card-desc">按实际情况记录，之后可随时修正。</div>
+          </div>
+        </div>
+
+        <div class="seg-group" id="entryTabGroup" style="margin-bottom:14px;">
+          <button type="button" class="seg-btn active" data-entry="expense">支出 / 债务</button>
+          <button type="button" class="seg-btn" data-entry="income">收入</button>
+        </div>
+
+        <form id="expenseForm" class="f-grid entry-form">
+          <div class="f-group">
+            <label for="eMember">归属成员</label>
+            <select id="eMember"><option value="本人">L</option><option value="配偶">Y</option></select>
+          </div>
+          <div class="f-group">
+            <label for="eMode">支出模式</label>
+            <select id="eMode">
+              <option value="installment">分期 / 固定月供</option>
+              <option value="credit_card">信用卡</option>
+              <option value="once_date">单次日期（一次性归还）</option>
+            </select>
+          </div>
+          <div class="f-group full">
+            <label for="eName">项目名称</label>
+            <input type="text" id="eName" placeholder="例如：招商银行 / 朋友借款 / 房租" required />
+          </div>
+          <div class="f-group" data-mode="installment once_date">
+            <label for="eAmount" id="eAmtLabel">每期金额（元）</label>
+            <input type="number" step="0.01" id="eAmount" value="0" inputmode="decimal" />
+            <div class="field-hint" id="eAmtHint"></div>
+          </div>
+          <div class="f-group" data-mode="installment">
+            <label for="eDay">每月几号（1~31）</label>
+            <input type="number" min="0" max="31" id="eDay" value="0" inputmode="numeric" />
+          </div>
+          <div class="f-group" data-mode="once_date" style="display:none;">
+            <label for="eDate">具体日期</label>
+            <input type="date" id="eDate" />
+          </div>
+          <div class="f-group" data-mode="installment">
+            <label for="eTerms">剩余期数（0=长期）</label>
+            <input type="number" min="0" id="eTerms" value="0" inputmode="numeric" />
+          </div>
+          <div class="f-group" data-mode="installment">
+            <label for="eRepayMode">还款方式</label>
+            <select id="eRepayMode">
+              <option value="equal">等额本息</option>
+              <option value="equal_principal">等额本金</option>
+              <option value="interest_first">先息后本</option>
+              <option value="once">一次性还本</option>
+            </select>
+          </div>
+          <div class="f-group" data-mode="installment">
+            <label for="eApr">年利率（%，不知道填0）</label>
+            <input type="number" step="0.01" id="eApr" value="0" inputmode="decimal" />
+          </div>
+          <div class="f-group full" data-mode="installment">
+            <label for="ePrincipal">剩余本金（元，可选）</label>
+            <input type="number" step="0.01" id="ePrincipal" value="0" inputmode="decimal" />
+            <div class="field-hint">不填则按「每期金额 × 剩余期数」估算；先息后本、等额本金建议填写。</div>
+          </div>
+
+          <div class="f-group" data-mode="credit_card" style="display:none;">
+            <label for="eCcTotal">总额度（元，用于规划缓冲）</label>
+            <input type="number" step="0.01" id="eCcTotal" value="0" inputmode="decimal" />
+          </div>
+          <div class="f-group" data-mode="credit_card" style="display:none;">
+            <label for="eCcAvail">可用额度（元，用于规划缓冲）</label>
+            <input type="number" step="0.01" id="eCcAvail" placeholder="可选" inputmode="decimal" />
+          </div>
+          <div class="f-group" data-mode="credit_card" style="display:none;">
+            <label for="eCcBilled">当期待还总额（含当期分期，元）</label>
+            <input type="number" step="0.01" id="eCcBilled" value="0" inputmode="decimal" />
+            <div class="field-hint">银行 App 显示的本期账单应还金额。</div>
+          </div>
+          <div class="f-group" data-mode="credit_card" style="display:none;">
+            <label for="eCcUnbilled">待出账单预计总额（含下期分期，元）</label>
+            <input type="number" step="0.01" id="eCcUnbilled" value="0" inputmode="decimal" />
+            <div class="field-hint">下期才出账单的消费。</div>
+          </div>
+          <div class="f-group" data-mode="credit_card" style="display:none;">
+            <label for="eCcStmt">账单日（1~31）</label>
+            <input type="number" min="0" max="31" id="eCcStmt" value="0" inputmode="numeric" />
+          </div>
+          <div class="f-group" data-mode="credit_card" style="display:none;">
+            <label for="eCcDue">最后还款日（1~31）</label>
+            <input type="number" min="0" max="31" id="eCcDue" value="0" inputmode="numeric" />
+          </div>
+
+          <div class="f-group full" data-mode="installment once_date">
+            <label class="chk-label">
+              <input type="checkbox" id="eIsMortgage" />
+              <span>这是<strong>房贷</strong>（计入支出，不进非房贷债务清零目标）</span>
+            </label>
+          </div>
+          <div class="f-group full" data-mode="installment once_date">
+            <label class="chk-label">
+              <input type="checkbox" id="eFlexible" />
+              <span>这是<strong>可协商债务</strong>（朋友借款等，缺口时单独标记）</span>
+            </label>
+          </div>
+
+          <div class="f-group full" data-mode="installment credit_card">
+            <details class="adv">
+              <summary>分期明细（可选，按“账单 + 分期”计入总压）</summary>
+              <div style="margin-top:12px;">
+                <div class="inst-panel">
+                  <div class="inst-top">
+                    <div class="card-desc">每笔分期独立记录</div>
+                    <button type="button" class="btn-soft" data-act="add-exp-inst">+ 添加一笔</button>
+                  </div>
+                  <div id="expInstSummary" class="inst-summary" style="display:none;"></div>
+                  <div id="expInstList"></div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="f-group full">
+            <label for="eNote">备注（可选）</label>
+            <input type="text" id="eNote" placeholder="记录到期说明、还款安排等" />
+          </div>
+          <div class="f-group full">
+            <button type="submit" class="btn-primary">保存支出</button>
+          </div>
+        </form>
+
+        <form id="incomeForm" class="f-grid entry-form" style="display:none;">
+          <div class="f-group">
+            <label for="iMember">归属成员</label>
+            <select id="iMember"><option value="本人">L</option><option value="配偶">Y</option></select>
+          </div>
+          <div class="f-group">
+            <label for="iFreq">收款周期</label>
+            <select id="iFreq">
+              <option value="monthly">每月固定几号</option>
+              <option value="quarterly">季付（每 90 天）</option>
+              <option value="semiannual">半年付（每 180 天）</option>
+              <option value="once_date">单次具体日期</option>
+            </select>
+          </div>
+          <div class="f-group full">
+            <label for="iName">收入名称</label>
+            <input type="text" id="iName" placeholder="例如：工资 / 房租收入" required />
+          </div>
+          <div class="f-group full">
+            <label for="iAmount">金额（元）</label>
+            <input type="number" step="0.01" id="iAmount" value="0" inputmode="decimal" />
+          </div>
+          <div class="f-group" id="iDayBox">
+            <label id="iDayLabel" for="iDay">每月几号（1~31）</label>
+            <input type="number" min="0" max="31" id="iDay" value="0" inputmode="numeric" />
+          </div>
+          <div class="f-group" id="iDateBox" style="display:none;">
+            <label for="iDate">具体日期</label>
+            <input type="date" id="iDate" />
+          </div>
+          <div class="f-group full">
+            <label for="iNote">备注（可选）</label>
+            <input type="text" id="iNote" placeholder="例如：季度到账、年底奖金等" />
+          </div>
+          <div class="f-group full">
+            <button type="submit" class="btn-primary" style="background:var(--primary-light);">保存收入</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title" id="ledgerListTitle">当前账本</div>
+            <div class="card-desc">支持修改、展期、删除与撤销已还/跳过</div>
+          </div>
+        </div>
+
+        <details class="cash-strip" id="cashStrip">
+          <summary class="cash-summary">
+            <span class="cash-summary-label">资金池 · 当前余额</span>
+            <span class="cash-summary-val mono" id="cashSumTop">未填</span>
+            <span class="cash-summary-hint">修改</span>
+          </summary>
+          <div class="cash-body">
+            <div class="cash-inputs">
+              <div class="cash-field">
+                <label for="cashSelf">L 期初现金</label>
+                <input type="number" step="0.01" id="cashSelf" class="mono" inputmode="decimal" />
+              </div>
+              <div class="cash-field">
+                <label for="cashSpouse">Y 期初现金</label>
+                <input type="number" step="0.01" id="cashSpouse" class="mono" inputmode="decimal" />
+              </div>
+              <div class="cash-total">合计 <span class="mono" id="cashSum">¥0</span></div>
+            </div>
+            <div class="cash-tip">期初现金是记账基准，不要每天改成当前余额。资金池自动加上已确认收入、扣除已记录还款。</div>
+          </div>
+        </details>
+
+        <div id="paidRecordsBox"></div>
+        <div id="ledgerList" class="stack"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="data-footer">
+  <div class="footer-card">
+    <div>
+      <div class="card-title" style="margin-bottom:2px;">账本数据管理</div>
+      <div class="card-desc">所有账本保存在本地浏览器；建议定期导出 JSON 备份。</div>
+    </div>
+    <div class="footer-actions">
+      <button type="button" class="btn" data-act="export">导出备份</button>
+      <button type="button" class="btn" data-act="import">导入备份</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
+      <button type="button" class="btn danger" data-act="reset">重置初始数据</button>
+    </div>
+  </div>
+<div class="footer-note">陪你上岸 · 这是个人财务记录与情景测算工具，不提供贷款服务，也不代替专业财务或法律意见。测算不包含全部潜在费用。请定期备份；清除浏览器数据或更换设备可能导致账本无法访问。</div>
+</footer>
+
+<div class="modal-bg" id="editModal">
+  <div class="modal-box">
+    <div class="card-head">
+      <div class="card-title" id="editTitle">修改账目</div>
+      <button type="button" class="btn" data-act="close-edit">关闭</button>
+    </div>
+    <div id="editBody" class="f-grid"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-act="close-edit">取消</button>
+      <button type="button" class="btn-primary" style="width:auto;padding:9px 20px;margin-top:0;" data-act="save-edit">保存修改</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="extendModal">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="card-head">
+      <div class="card-title" id="extendTitle">展期</div>
+      <button type="button" class="btn" data-act="close-extend">关闭</button>
+    </div>
+    <div class="f-grid">
+      <div class="f-group full"><label>当前约定日期</label><input type="text" id="extendCurrent" readonly style="background:#F4F2EC;" /></div>
+      <div class="f-group full"><label for="extendDate">新的还款日期</label><input type="date" id="extendDate" /></div>
+      <div class="f-group full"><label>或往后顺延天数</label><input type="number" min="1" id="extendDays" placeholder="例如 30" inputmode="numeric" /></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-act="close-extend">取消</button>
+      <button type="button" class="btn-primary" style="width:auto;padding:9px 20px;margin-top:0;" data-act="save-extend">确认展期</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="reminderModal">
+  <div class="modal-box" style="max-width:560px;">
+    <div class="card-head">
+      <div class="card-title">⏰ 明日还款提醒</div>
+      <button type="button" class="btn" data-act="close-reminder">关闭</button>
+    </div>
+    <div id="reminderBody"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-act="close-reminder">稍后处理</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="glossaryModal">
+  <div class="modal-box">
+    <div class="card-head">
+      <div class="card-title">名词解释</div>
+      <button type="button" class="btn" data-act="close-glossary">关闭</button>
+    </div>
+    <dl>
+      <div class="glossary-item"><dt>已还本期</dt><dd>这笔钱已经从手头现金付出去了。点击后从期初现金扣除当期应还金额，未来不再重复扣这一期。</dd></div>
+      <div class="glossary-item"><dt>跳过本期</dt><dd>仅改变本工具内的提醒和测算，不表示债权人同意延期，也不免除实际还款义务。请先与债权人确认。</dd></div>
+      <div class="glossary-item"><dt>信用卡“账单 + 分期”口径</dt><dd>按当期待还、待出账单及其后各期分期计算，不重复相加压力与欠款，不把整张卡的总额度差当成当期必还；总额度和可用额度仅用于评估周转缓冲空间。</dd></div>
+      <div class="glossary-item"><dt>无息周转与黄金刷卡窗口</dt><dd>账期长短依银行规则及入账时间而定。免息通常需要满足全额按时还款等条件；额度不是现金，也不代表偿还能力。</dd></div>
+    </dl>
+  </div>
+</div>
+
+<div id="receiptModal" class="modal-bg" role="dialog" aria-modal="true"><div class="modal-box" style="max-width:440px"><div class="card-title">确认收入到账</div><p id="receiptName" class="card-desc"></p><div class="f-grid" style="margin-top:12px"><div class="f-group"><label for="receiptPeriod">对应计划到账日</label><input type="date" id="receiptPeriod"></div><div class="f-group"><label for="receiptDate">实际到账日</label><input type="date" id="receiptDate"></div><div class="f-group full"><label for="receiptAmount">实际到账金额（元）</label><input type="number" min="0.01" step="0.01" id="receiptAmount"></div></div><label class="chk-label"><input type="checkbox" id="receiptIncluded">这笔收入已包含在期初现金中，仅补录</label><p id="receiptError" class="neg" role="alert"></p><div class="modal-foot"><button class="btn" onclick="document.getElementById('receiptModal').classList.remove('open')">取消</button><button class="btn-primary" id="receiptOK" style="width:auto;margin:0">确认到账</button></div></div></div>
+<div id="paymentConfirm" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="paymentTitle"><div class="modal-box" style="max-width:440px"><div class="card-title" id="paymentTitle">确认还款</div><p id="paymentText" style="margin:16px 0;white-space:pre-line"></p><label class="chk-label"><input type="checkbox" id="cashAlreadyAdjusted">期初现金已扣除此笔款项（只补录，不再扣现金）</label><div class="modal-foot"><button class="btn" id="paymentCancel">取消</button><button class="btn-primary" style="width:auto;margin:0" id="paymentOK">确认已还</button></div></div></div><div id="paymentToast" role="status" style="display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:150;background:#173f2f;color:white;padding:14px 20px;border-radius:12px;max-width:90vw;box-shadow:0 4px 20px #0003"></div>
+<script>
+const STORAGE_KEY = 'peinishangan_member_v9';
+const LEGACY_KEYS = ['peinishangan_member_v8','peinishangan_member_v7','peinishangan_member_v6','peinishangan_member_v5'];
+const REMINDER_SHOWN_KEY = 'peinishangan_reminder_shown';
+const MAX_DAYS = 3650;
+const REPAY_LABELS = { equal:'等额本息', equal_principal:'等额本金', interest_first:'先息后本', once:'一次性还本' };
+
+const n = v => Number(v) || 0;
+const money = (v, d=2) => n(v).toLocaleString('zh-CN', { minimumFractionDigits:d, maximumFractionDigits:d });
+const money0 = v => money(v, 0);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const fmtDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const daysInMonth = (y, mi) => new Date(y, mi+1, 0).getDate();
+const matchesMonthlyDay = (d, day) => {
+  const t = n(day);
+  return t > 0 && d.getDate() === Math.min(t, daysInMonth(d.getFullYear(), d.getMonth()));
+};
+const nextMonthlyDay = (today, day) => {
+  const t = Math.max(1, Math.min(31, n(day)));
+  const cand = new Date(today.getFullYear(), today.getMonth(), Math.min(t, daysInMonth(today.getFullYear(), today.getMonth())));
+  if(cand >= today) return cand;
+  let m = today.getMonth() + 1, y = today.getFullYear();
+  if(m > 11){ m = 0; y += 1; }
+  return new Date(y, m, Math.min(t, daysInMonth(y, m)));
+};
+const monthlyRate = apr => n(apr) / 100 / 12;
+const repayLabel = m => REPAY_LABELS[m] || '等额本息';
+const keyOf = (itemId, date, name) => `${itemId}__${date}__${name}`;
+
+function normalizeInstList(list, fallbackMode='equal', fallbackApr=0){
+  return (Array.isArray(list) ? list : []).map(x => ({
+    ...x,
+    amount: n(x.amount),
+    day: n(x.day),
+    remainingTerms: n(x.remainingTerms),
+    repayMode: x.repayMode || fallbackMode,
+    apr: n(x.apr ?? fallbackApr),
+    principal: n(x.principal)
+  }));
+}
+
+function normalizeItem(item){
+  const it = { ...item };
+  if(it.kind === 'expense'){
+    it.flexible = !!it.flexible;
+    it.isMortgage = !!it.isMortgage;
+    if(it.mode === 'monthly_day') it.mode = 'installment';
+    if(it.mode === 'installment' || it.mode === 'once_date'){
+      it.repayMode = it.repayMode || 'equal';
+      it.apr = n(it.apr);
+      it.principal = n(it.principal);
+      it.remainingTerms = n(it.remainingTerms);
+      it.amount = n(it.amount);
+      it.day = n(it.day);
+      it.installments = normalizeInstList(it.installments, it.repayMode, it.apr);
+    }
+    if(it.mode === 'credit_card'){
+      it.totalLimit = n(it.totalLimit);
+      it.availableLimit = (it.availableLimit == null || it.availableLimit === '') ? null : n(it.availableLimit);
+      it.billed = n(it.billed);
+      it.unbilled = n(it.unbilled);
+      it.stmtDay = n(it.stmtDay);
+      it.dueDay = n(it.dueDay);
+      it.installments = normalizeInstList(it.installments, 'equal', 0);
+    }
+  }
+  return it;
+}
+
+function normalizeRecordList(arr, timeField){
+  return (Array.isArray(arr) ? arr : []).map(r => ({
+    key: String(r.key || ''),
+    itemId: String(r.itemId || ''),
+    date: String(r.date || ''),
+    amount: n(r.amount),
+    name: String(r.name || ''),
+    member: String(r.member || '本人'),
+    cashAlreadyAdjusted: !!r.cashAlreadyAdjusted,
+    [timeField]: String(r[timeField] || '')
+  }));
+}
+
+function emptyDb(){
+  return { cashByMember:{ '本人':0, '配偶':0 }, paidRecords:[], skipRecords:[], items:[] };
+}
+
+function loadDb(){
+  let raw = localStorage.getItem(STORAGE_KEY);
+  if(!raw) for(const k of LEGACY_KEYS){ const v = localStorage.getItem(k); if(v){ raw = v; break; } }
+  if(!raw) return emptyDb();
+  try{
+    const p = JSON.parse(raw);
+    return {
+      cashByMember: { '本人': n(p?.cashByMember?.['本人']), '配偶': n(p?.cashByMember?.['配偶']) },
+      poolReceipts: Array.isArray(p.poolReceipts) ? p.poolReceipts : [], poolAnchor: p.poolAnchor || "2026-12-06",
+      paidRecords: normalizeRecordList(p?.paidRecords, 'paidAt'),
+      skipRecords: normalizeRecordList(p?.skipRecords, 'skippedAt'),
+      items: (Array.isArray(p?.items) ? p.items : []).map(normalizeItem)
+    };
+  }catch{
+    return emptyDb();
+  }
+}
+
+let db = loadDb();
+db.poolAnchor ||= "2026-12-06"; db.poolReceipts ||= [];
+let horizon = 'all';
+let activeSeries = [];
+let editingId = null;
+let extendingId = null;
+let expandedMonthKey = null;
+
+const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+const getMember = () => document.getElementById('memberFilter').value;
+const byMember = arr => {
+  const m = getMember();
+  return (arr || []).filter(x => m === 'ALL' || x.member === m);
+};
+const getFilteredItems = () => byMember(db.items);
+const getPaidRecords = () => byMember(db.paidRecords);
+const getSkipRecords = () => byMember(db.skipRecords);
+const getRawStartCash = () => {
+  const m = getMember();
+  if(m === 'ALL') return n(db.cashByMember['本人']) + n(db.cashByMember['配偶']);
+  return n(db.cashByMember[m]);
+};
+const getInsts = item => Array.isArray(item.installments)
+  ? item.installments.filter(x => n(x.amount) > 0 || n(x.principal) > 0)
+  : [];
+
+/* ============================================================
+   信用卡“账单 + 分期”口径与债务单元
+   ============================================================ */
+function calcCardInstDebt(insts){
+  return +insts.reduce((s, x) => {
+    const terms = Math.max(1, n(x.remainingTerms));
+    return s + (n(x.principal) > 0 ? n(x.principal) : n(x.amount) * terms);
+  }, 0).toFixed(2);
+}
+
+// 账单是付款单元；分期是账单内部构成，不是独立付款。
+function cycleDate(day, offset=0){
+ const anchor=new Date((db.poolAnchor||'2026-12-06')+'T00:00:00');
+ const m=new Date(anchor.getFullYear(),anchor.getMonth()+offset,1);
+ return fmtDate(new Date(m.getFullYear(),m.getMonth(),Math.min(day,daysInMonth(m.getFullYear(),m.getMonth()))));
+}
+function aggregateUnit(item, card){
+ const insts=getInsts(item).map(x=>({...x,remainingTerms:Math.max(0,n(x.remainingTerms))}));
+ const day=n(card?item.dueDay:item.day)||n(insts[0]?.day);
+ const monthly=k=>insts.reduce((sum,x)=>sum+(x.remainingTerms>k?n(x.amount):0),0);
+ const billed=card?n(item.billed):n(item.amount), unbilled=card?n(item.unbilled):0;
+ // 已出、待出账单均按银行总额录入；各自覆盖对应期分期。
+ const first=card?(billed>0?billed:0):(billed||monthly(0));
+ const second=card?(unbilled>0?unbilled:monthly(billed>0?1:0)):monthly(1);
+ const shift=card&&billed<=0?1:0;
+ const amountAt=k=>k===0?first:k===1?second:monthly(k-shift);
+ const length=Math.max(2,...insts.map(x=>x.remainingTerms+shift));
+ const amounts=Array.from({length},(_,k)=>+amountAt(k).toFixed(2));
+ let index=0;
+ const records=(db.paidRecords||[]).filter(r=>r.itemId===item.id&&r.name===item.name);
+ while(index<amounts.length&&(amounts[index]<=0||records.some(r=>r.date===cycleDate(day,index))))index++;
+ const debt=+amounts.slice(index).reduce((a,b)=>a+b,0).toFixed(2);
+ return {kind:'aggregate',itemId:item.id,name:item.name,member:item.member,flexible:!!item.flexible,isMortgage:!!item.isMortgage,day,insts,amounts,index,initialIndex:index,amount:amounts[index]||0,initDebt:debt,remDebt:debt,finished:index>=amounts.length,clearedDate:null,clearedOffset:null};
+}
+function calcCardDebt(item){return aggregateUnit(item,true).remDebt;}
+function makeCardUnits(item){return [aggregateUnit(item,true)];}
+
+function makeLoanUnit(item, ins, idx){
+  const src = ins || item;
+  const amount = n(src.amount);
+  const terms = n(src.remainingTerms);
+  const apr = n(src.apr);
+  const repayMode = src.repayMode || item.repayMode || 'equal';
+  let principal = n(src.principal);
+  if(!(principal > 0)) principal = terms > 0 ? +(amount * terms).toFixed(2) : amount;
+  if(!(amount > 0) && !(principal > 0)) return null;
+  const day = n(src.day) || n(item.day);
+  const label = ins ? `${item.name}·${ins.name || '分期'+(idx+1)}` : item.name;
+  return {
+    kind:'loan', itemId:item.id, name:label,
+    flexible:!!item.flexible, isMortgage:!!item.isMortgage,
+    day, amount, terms:terms > 0 ? terms : 0, apr, repayMode,
+    principal, remPrincipal:principal,
+    initDebt:item.isMortgage ? 0 : principal,
+    remDebt:item.isMortgage ? 0 : principal,
+    count:0, finished:false, clearedDate:null, clearedOffset:null
+  };
+}
+
+function buildUnits(items){
+  const units = [];
+  items.filter(i => i.kind === 'expense').forEach(item => {
+    if(item.mode === 'credit_card'){
+      units.push(...makeCardUnits(item));
+    } else if(item.mode === 'once_date'){
+      const amt = n(item.amount);
+      if(amt > 0) units.push({
+        kind:'once', itemId:item.id, name:item.name, member:item.member,
+        flexible:!!item.flexible, isMortgage:false,
+        date:item.date || '', principal:amt, remPrincipal:amt,
+        initDebt:amt, remDebt:amt, count:0, finished:false,
+        clearedDate:null, clearedOffset:null
+      });
+    } else {
+      const insts = getInsts(item);
+      if(insts.length && new Set(insts.map(x=>n(x.day)||n(item.day))).size===1) units.push(aggregateUnit(item,false));
+      else if(insts.length) insts.forEach((ins, idx) => { const u = makeLoanUnit(item, ins, idx); if(u) units.push(u); });
+      else { const u = makeLoanUnit(item, null, -1); if(u) units.push(u); }
+    }
+  });
+  return units;
+}
+
+/* ============================================================
+   还款估算与逐期计算
+   ============================================================ */
+function estimateMonthly(u){
+  if(!u) return 0;
+  if(u.kind==='aggregate') return u.amount;
+  if(u.kind === 'cc_bill') return +n(u.billed).toFixed(2);
+  if(u.kind === 'cc_inst') return +n(u.amount).toFixed(2);
+  if(u.kind === 'once') return 0;
+  const r = monthlyRate(u.apr);
+  const P = n(u.principal);
+  const nT = n(u.terms);
+  const mode = u.repayMode || 'equal';
+  if(mode === 'interest_first') return +(P * r).toFixed(2);
+  if(mode === 'equal_principal') return +((P / Math.max(nT, 1)) + P * r).toFixed(2);
+  if(mode === 'once') return 0;
+  if(n(u.amount) > 0) return +n(u.amount).toFixed(2);
+  if(nT > 0) return +(P / nT).toFixed(2);
+  return 0;
+}
+
+function computePayment(u){
+  const r = monthlyRate(u.apr);
+  const P0 = n(u.principal);
+  const nT = n(u.terms);
+  const k = n(u.count);
+  const remP = n(u.remPrincipal);
+  const mode = u.repayMode || 'equal';
+  let pay = 0, principalPart = 0;
+
+  if(mode === 'interest_first'){
+    const interestPart = +(P0 * r).toFixed(2);
+    const isLast = nT > 0 && k >= nT - 1;
+    principalPart = isLast ? remP : 0;
+    pay = +(interestPart + principalPart).toFixed(2);
+  } else if(mode === 'equal_principal'){
+    const nUse = nT > 0 ? nT : 1;
+    principalPart = nT > 0 && k >= nT - 1 ? remP : +(P0 / nUse).toFixed(2);
+    const interestPart = +(remP * r).toFixed(2);
+    pay = +(principalPart + interestPart).toFixed(2);
+  } else if(mode === 'once'){
+    const isLast = nT <= 1 || (nT > 0 && k >= nT - 1);
+    if(isLast){ principalPart = remP; pay = remP; }
+  } else {
+    let base = n(u.amount);
+    if(!(base > 0)){
+      if(r > 0 && nT > 0){ const f = Math.pow(1 + r, nT); base = P0 * r * f / (f - 1); }
+      else if(nT > 0){ base = P0 / nT; }
+      else { base = remP; }
+    }
+    const interestPart = +(remP * r).toFixed(2);
+    principalPart = Math.max(0, +(base - interestPart).toFixed(2));
+    if(nT > 0 && k >= nT - 1) principalPart = remP;
+    pay = +(principalPart + interestPart).toFixed(2);
+  }
+  return { pay: Math.max(0, pay), principalPart: Math.max(0, principalPart) };
+}
+
+/* ============================================================
+   现金流与债务模拟
+   ============================================================ */
+function poolRows(member=getMember()){
+  const pick=r=>member==='ALL'||r.member===member;
+  return {base:member==='ALL'?n(db.cashByMember['本人'])+n(db.cashByMember['配偶']):n(db.cashByMember[member]), receipts:(db.poolReceipts||[]).filter(pick), paid:(db.paidRecords||[]).filter(pick)};
+}
+function poolBalance(member=getMember()){
+  const x=poolRows(member); return +(x.base+x.receipts.reduce((a,r)=>a+(r.alreadyIncluded?0:n(r.amount)),0)-x.paid.reduce((a,r)=>a+(r.cashAlreadyAdjusted?0:n(r.amount)),0)).toFixed(2);
+}
+function incomeScheduled(i,d){
+  if(i.freq==='monthly') return matchesMonthlyDay(d,i.day);
+  if(i.freq==='once_date') return i.date===fmtDate(d);
+  const anchor=new Date((i.poolAnchor||db.poolAnchor||'2026-12-06')+'T00:00:00');
+  const days=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(anchor.getFullYear(),anchor.getMonth(),anchor.getDate()))/86400000);
+  const cycle=i.freq==='quarterly'?90:i.freq==='semiannual'?180:0;
+  return cycle>0&&n(i.day)>0&&days>=n(i.day)&&(days-n(i.day))%cycle===0;
+}
+function renderPool(sim){
+  const x=poolRows(), balance=poolBalance(), days=sim.daily90.slice(0,30), inc=days.reduce((a,d)=>a+n(d.dayInc),0), out=days.reduce((a,d)=>a+n(d.dayOut),0), low=days.reduce((a,d)=>d.bal<a.bal?d:a,{bal:balance,fullDate:'当前'});
+  const received=x.receipts.reduce((a,r)=>a+(r.alreadyIncluded?0:n(r.amount)),0), paid=x.paid.reduce((a,r)=>a+(r.cashAlreadyAdjusted?0:n(r.amount)),0);
+  document.getElementById('fundPool').innerHTML=`<div class="card-head"><div><div class="card-title">家庭资金池 · ${getMember()==='ALL'?'合并':esc(getMember())}</div><div class="card-desc">只统计现金和确认到账的收入，不把信用额度当现金。</div></div></div><div style="background:var(--primary-soft);padding:18px;border-radius:12px;margin-bottom:12px"><div class="muted">当前账面可用余额</div><div class="mono ${balance<0?'neg':'pos'}" style="font-size:32px;font-weight:800">¥${money(balance)}</div><div class="card-desc">期初 ¥${money(x.base)} ＋ 已入池 ¥${money(received)} − 已扣款 ¥${money(paid)}</div></div><div class="snap-row"><div class="snap-item"><div class="snap-label">未来30天预计收入</div><div class="snap-val pos">¥${money(inc)}</div></div><div class="snap-item"><div class="snap-label">未来30天预计应付</div><div class="snap-val">¥${money(out)}</div></div><div class="snap-item"><div class="snap-label">预计期末余额</div><div class="snap-val ${balance+inc-out<0?'neg':'pos'}">¥${money(balance+inc-out)}</div></div><div class="snap-item"><div class="snap-label">期间最大预计缺口</div><div class="snap-val ${low.bal<0?'neg':'pos'}">¥${money(Math.max(0,-low.bal))}</div><div class="snap-sub">${esc(low.fullDate)}</div></div></div><p class="card-desc" style="margin-top:12px">${low.bal<0?'按现有计划可能出现资金缺口。提前核对到账时间、必要生活费及到期款，并联系债权人确认安排。':'按已录入计划暂未出现日末资金缺口，仍需核对生活费与实际到账时间。'} 同日收支按收入先到账估算；未填日期的支出可能未计入。</p><details class="adv"><summary>资金池流水与到账记录</summary><div class="adv-body">${x.receipts.map(r=>`<div class="paid-row"><span>${esc(r.name)} · ${esc(r.actualDate)} · ${r.alreadyIncluded?'补录':'到账'} +¥${money(r.amount)}</span><button class="btn" data-act="undo-receipt" data-id="${esc(r.id)}">撤销</button></div>`).join('')||'尚无确认到账记录。请在下方收入账目确认到账。'}${x.paid.map(r=>`<div class="paid-row"><span>${esc(r.name)} · ${esc(r.paidAt)} · ${r.cashAlreadyAdjusted?'补录':'扣款'} −¥${money(r.amount)}</span></div>`).join('')}</div></details>`;
+}
+function openReceipt(id){
+  const i=db.items.find(x=>x.id===id&&x.kind==='income'); if(!i)return;
+  const today=fmtDate(new Date()), period=document.getElementById('receiptPeriod'), modal=document.getElementById('receiptModal');
+  const d=new Date(); d.setHours(0,0,0,0); let recent='';
+  for(let j=0;j<181;j++){const x=new Date(d);x.setDate(d.getDate()-j);if(incomeScheduled(i,x)){recent=fmtDate(x);break;}}
+  document.getElementById('receiptName').textContent=i.name+' · '+i.member;
+  period.value=recent||today; document.getElementById('receiptDate').value=today; document.getElementById('receiptAmount').value=n(i.amount); document.getElementById('receiptIncluded').checked=false; document.getElementById('receiptError').textContent=''; modal.classList.add('open');
+  document.getElementById('receiptOK').onclick=()=>{
+    const amt=Number(document.getElementById('receiptAmount').value), actualDate=document.getElementById('receiptDate').value, date=period.value, err=document.getElementById('receiptError');
+    if(!date||!actualDate||actualDate>today||!Number.isFinite(amt)||amt<=0){err.textContent='请填写有效金额和不晚于今天的实际到账日。';return;}
+    if(!incomeScheduled(i,new Date(date+'T00:00:00'))){err.textContent='计划归属日期须与账目收入周期一致；请核对或修改收入计划。';return;}
+    if((db.poolReceipts||[]).some(r=>r.itemId===id&&r.period===date)){err.textContent='这一期已经确认到账，请勿重复记录。';return;}
+    const old=db.poolReceipts||[]; db.poolReceipts=[...old,{id:Date.now()+'_'+id,itemId:id,member:i.member,name:i.name,period:date,actualDate,amount:amt,alreadyIncluded:document.getElementById('receiptIncluded').checked}];
+    try{save();}catch(e){db.poolReceipts=old;err.textContent='保存失败，请检查浏览器存储。';return;}
+    modal.classList.remove('open');render();paymentNotice('已确认到账，资金池已更新。');
+  };
+}
+function undoReceipt(id){const old=db.poolReceipts||[];db.poolReceipts=old.filter(r=>r.id!==id);try{save();}catch(e){db.poolReceipts=old;paymentNotice('撤销失败');return;}render();}
+function simulate(){
+  const rawStartCash = getRawStartCash();
+  const paidRecords = getPaidRecords();
+  const paidTotal = paidRecords.reduce((s, r) => s + n(r.amount), 0);
+  const paidKeys = new Set(paidRecords.map(r => r.key));
+  const skipKeys = new Set(getSkipRecords().map(r => r.key));
+  const startCash = poolBalance();
+
+  let bal = startCash;
+  const items = getFilteredItems();
+  const units = buildUnits(items);
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  // Apply paid periods that are already behind the simulation start.
+  for(const r of paidRecords.filter(r=>r.date < fmtDate(today)).sort((a,b)=>a.date.localeCompare(b.date))){
+    const u=units.find(x=>x.itemId===r.itemId && x.name===r.name); if(!u || u.kind==='aggregate') continue;
+    if(u.kind==='cc_bill'){u.billed=Math.max(0,u.billed-n(r.amount));u.remDebt=Math.max(0,u.remDebt-n(r.amount));}
+    else if(u.kind==='cc_inst'){const b=units.find(x=>x.kind==='cc_bill'&&x.itemId===u.itemId); if(b)b.remDebt=Math.max(0,b.remDebt-n(r.amount));u.count++;u.remPrincipal=Math.max(0,u.remPrincipal-n(r.amount));if(u.count>=u.terms)u.finished=true;}
+    else if(u.kind==='once'){u.remDebt=0;u.remPrincipal=0;u.finished=true;}
+    else {const part=computePayment(u).principalPart;u.count++;u.remPrincipal=Math.max(0,u.remPrincipal-part);u.remDebt=Math.max(0,u.remDebt-part);if(u.terms>0&&u.count>=u.terms)u.finished=true;}
+  }
+  units.forEach(u=>{if(u.kind!=='cc_inst'&&!u.isMortgage)u.initDebt=u.remDebt;});
+  let initDebtRigid = 0, initDebtFlexible = 0;
+  units.forEach(u => {
+    if(u.isMortgage || u.kind === 'cc_inst') return;
+    if(u.flexible) initDebtFlexible += n(u.initDebt);
+    else initDebtRigid += n(u.initDebt);
+  });
+  initDebtRigid = +initDebtRigid.toFixed(2);
+  initDebtFlexible = +initDebtFlexible.toFixed(2);
+  const initialNonMortgageDebt = +(initDebtRigid + initDebtFlexible).toFixed(2);
+
+  let fixedRigid = 0, fixedFlexible = 0, fixedMortgage = 0;
+  units.forEach(u => {
+    const m = estimateMonthly(u);
+    if(u.isMortgage){ fixedMortgage += m; return; }
+    if(u.kind === 'cc_bill') return;
+    if(u.flexible) fixedFlexible += m;
+    else fixedRigid += m;
+  });
+  fixedRigid = +fixedRigid.toFixed(2);
+  fixedFlexible = +fixedFlexible.toFixed(2);
+  fixedMortgage = +fixedMortgage.toFixed(2);
+  const monthlyFixedOut = +(fixedRigid + fixedFlexible + fixedMortgage).toFixed(2);
+
+  const hasUnscheduledDebt = units.some(u => {
+    if(u.isMortgage || u.kind === 'cc_inst' || n(u.initDebt) <= 0) return false;
+    if(u.kind === 'cc_bill') return !u.dueDay && u.insts.length === 0;
+    if(u.kind === 'once') return !u.date;
+    return !u.day;
+  });
+
+  const daily90 = [];
+  const monthlySummaries = [];
+  let curMonthKey = '';
+  let curMonthObj = null;
+  let payoffInfo = null, cashFlowInfo = null;
+
+  for(let offset = 0; offset < MAX_DAYS; offset++){
+    const d = new Date(today); d.setDate(today.getDate() + offset);
+    const ymd = fmtDate(d);
+    const monthKey = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+
+    if(monthKey !== curMonthKey){
+      if(curMonthObj) monthlySummaries.push(curMonthObj);
+      curMonthKey = monthKey;
+      curMonthObj = {
+        monthKey, label:`${d.getFullYear()}年${String(d.getMonth()+1).padStart(2,'0')}月`,
+        incomeTotal:0, expenseTotal:0, softOut:0,
+        netFlow:0, endBal:bal, gap:0, hardGap:0, softGap:0,
+        endDebtRigid:initDebtRigid, endDebtFlexible:initDebtFlexible, endDebt:initialNonMortgageDebt,
+        events:[], isPartial: offset === 0 && d.getDate() !== 1
+      };
+    }
+
+    let dayInc = 0, dayOut = 0, daySoftOut = 0;
+
+    items.filter(i => i.kind === 'income').forEach(inc => {
+      const incDay = n(inc.day);
+      const hit = incomeScheduled(inc,d) && !(db.poolReceipts || []).some(r=>r.itemId===inc.id && r.period===ymd);
+      const amt = n(inc.amount);
+      if(hit && amt > 0){
+        bal = +(bal + amt).toFixed(2);
+        dayInc = +(dayInc + amt).toFixed(2);
+        curMonthObj.events.push({ date:ymd, name:`${inc.name}（收入）`, amt:+amt, flexible:false });
+      }
+    });
+
+    units.forEach(u => {
+      let pay = 0, principalPart = 0, hit = false, scheduledDate = ymd;
+
+      if(u.kind==='aggregate'){
+        if(!u.finished && u.day && cycleDate(u.day,u.index)<=ymd){
+          scheduledDate=cycleDate(u.day,u.index); pay=u.amounts[u.index]||0; u.remDebt=Math.max(0,+(u.remDebt-pay).toFixed(2));
+          u.index++; while(u.index<u.amounts.length&&!u.amounts[u.index])u.index++;
+          u.finished=u.index>=u.amounts.length; hit=pay>0;
+        }
+      } else if(u.kind === 'cc_bill'){
+        if(matchesMonthlyDay(d, u.stmtDay) && u.unbilled > 0){
+          u.billed = +(u.billed + u.unbilled).toFixed(2);
+          u.unbilled = 0;
+        }
+        if(matchesMonthlyDay(d, u.dueDay) && u.billed > 0){
+          pay = Math.min(u.billed, Math.max(u.billed, n(u.remDebt)));
+          principalPart = pay;
+          u.billed = 0;
+          u.remDebt = Math.max(0, +(u.remDebt - principalPart).toFixed(2));
+          hit = true;
+        }
+      } else if(u.kind === 'cc_inst'){
+        const maxTerms = n(u.terms);
+        if(!u.finished && u.count < maxTerms && matchesMonthlyDay(d, u.day)){
+          const billUnit = units.find(x => x.kind === 'cc_bill' && x.itemId === u.shareWith);
+          const cap = billUnit ? n(billUnit.remDebt) : n(u.remPrincipal);
+          pay = Math.min(n(u.amount), cap > 0 ? cap : n(u.amount));
+          principalPart = pay;
+          if(billUnit) billUnit.remDebt = Math.max(0, +(billUnit.remDebt - principalPart).toFixed(2));
+          u.remPrincipal = Math.max(0, +(u.remPrincipal - principalPart).toFixed(2));
+          u.count++;
+          if(u.count >= maxTerms) u.finished = true;
+          hit = true;
+        }
+      } else if(u.kind === 'once'){
+        if(!u.finished && u.date && u.date === ymd){
+          pay = u.remPrincipal;
+          principalPart = pay;
+          u.remPrincipal = 0;
+          u.remDebt = 0;
+          u.finished = true;
+          hit = true;
+        }
+      } else {
+        const maxTerms = n(u.terms);
+        if(!u.finished && (maxTerms === 0 || u.count < maxTerms) && matchesMonthlyDay(d, u.day)){
+          const res = computePayment(u);
+          pay = res.pay;
+          principalPart = res.principalPart;
+          u.count++;
+          if(maxTerms > 0 && u.count >= maxTerms) u.finished = true;
+          hit = true;
+        }
+      }
+
+      if(hit && pay > 0){
+        const key = keyOf(u.itemId, scheduledDate, u.name);
+        const isPaid = paidKeys.has(key);
+        const isSkip = skipKeys.has(key);
+
+        if(false && isSkip && !isPaid){
+          curMonthObj.events.push({ date:ymd, name:u.name, amt:-pay, flexible:!!u.flexible, skipped:true });
+          return;
+        }
+
+        if(u.kind !== 'aggregate' && u.kind !== 'cc_bill' && u.kind !== 'cc_inst' && !u.isMortgage){
+          u.remDebt = Math.max(0, +(u.remDebt - principalPart).toFixed(2));
+          if(u.remPrincipal !== undefined) u.remPrincipal = Math.max(0, +(u.remPrincipal - principalPart).toFixed(2));
+        }
+
+        if(isPaid){
+          curMonthObj.events.push({ date:ymd, name:u.name, amt:-pay, flexible:!!u.flexible, paid:true });
+        } else {
+          bal = +(bal - pay).toFixed(2);
+          dayOut = +(dayOut + pay).toFixed(2);
+          if(u.flexible) daySoftOut = +(daySoftOut + pay).toFixed(2);
+          curMonthObj.events.push({ date:ymd, name:u.name, amt:-pay, flexible:!!u.flexible });
+        }
+      }
+
+      if(!u.isMortgage && u.kind !== 'cc_inst' && u.initDebt > 0 && u.remDebt <= 0.005 && !u.clearedDate){
+        u.remDebt = 0;
+        u.clearedDate = ymd;
+        u.clearedOffset = offset;
+      }
+    });
+
+    const remRigid = +units.reduce((s, u) => (u.isMortgage || u.flexible || u.kind === 'cc_inst') ? s : s + n(u.remDebt), 0).toFixed(2);
+    const remFlexible = +units.reduce((s, u) => (u.isMortgage || !u.flexible || u.kind === 'cc_inst') ? s : s + n(u.remDebt), 0).toFixed(2);
+    const remTotalDebt = +(remRigid + remFlexible).toFixed(2);
+
+    const gap = Math.max(0, +(-bal).toFixed(2));
+    const softCum = +(curMonthObj.softOut + daySoftOut).toFixed(2);
+    const hardGap = Math.max(0, +(-(bal + softCum)).toFixed(2));
+    const softGap = Math.max(0, +(gap - hardGap).toFixed(2));
+
+    curMonthObj.incomeTotal = +(curMonthObj.incomeTotal + dayInc).toFixed(2);
+    curMonthObj.expenseTotal = +(curMonthObj.expenseTotal + dayOut).toFixed(2);
+    curMonthObj.softOut = softCum;
+    curMonthObj.netFlow = +(curMonthObj.incomeTotal - curMonthObj.expenseTotal).toFixed(2);
+    curMonthObj.endBal = bal;
+    curMonthObj.gap = gap;
+    curMonthObj.hardGap = hardGap;
+    curMonthObj.softGap = softGap;
+    curMonthObj.endDebtRigid = remRigid;
+    curMonthObj.endDebtFlexible = remFlexible;
+    curMonthObj.endDebt = remTotalDebt;
+
+    if(remRigid === 0 && !hasUnscheduledDebt && !payoffInfo) payoffInfo = { label:ymd, offset };
+    if(payoffInfo && bal >= 0 && !cashFlowInfo) cashFlowInfo = { label:ymd, offset };
+
+    if(offset < 90){
+      daily90.push({
+        label:`${d.getMonth()+1}/${d.getDate()}`, fullDate:ymd, bal, gap, hardGap, softGap, dayInc, dayOut,
+        endDebtRigid:remRigid, endDebtFlexible:remFlexible, endDebt:remTotalDebt
+      });
+    }
+
+    if(payoffInfo && cashFlowInfo && offset > payoffInfo.offset + 180) break;
+  }
+
+  if(curMonthObj) monthlySummaries.push(curMonthObj);
+
+  const monthlySeries = monthlySummaries.map(m => ({
+    label:m.monthKey.slice(2).replace('-','.'), fullDate:m.monthKey,
+    bal:m.endBal, gap:m.gap, hardGap:m.hardGap, softGap:m.softGap,
+    endDebtRigid:m.endDebtRigid, endDebtFlexible:m.endDebtFlexible, endDebt:m.endDebt
+  }));
+
+  return {
+    startCash, rawStartCash, paidTotal,
+    initialNonMortgageDebt, initDebtRigid, initDebtFlexible,
+    hasUnscheduledDebt, monthlyFixedOut, fixedRigid, fixedFlexible, fixedMortgage,
+    payoffInfo, cashFlowInfo, daily90, monthlySeries, monthlySummaries, units, items
+  };
+}
+
+/* ============================================================
+   信用卡无息短期周转 & 用卡时机规划
+   ============================================================ */
+function buildCreditCardPlan(items){
+  const cards = items.filter(i => i.kind === 'expense' && i.mode === 'credit_card');
+  if(!cards.length) return null;
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  const salaryDays = items
+    .filter(i => i.kind === 'income' && i.freq === 'monthly' && n(i.day) > 0)
+    .map(i => ({ name:i.name, day:n(i.day), amount:n(i.amount) }))
+    .sort((a, b) => b.amount - a.amount);
+  const mainPayDay = salaryDays[0]?.day || 0;
+
+  let totalAvail = 0;
+  let totalLimitAll = 0;
+
+  const list = cards.map(c => {
+    const stmt = n(c.stmtDay);
+    const due = n(c.dueDay);
+    const total = n(c.totalLimit);
+    const avail = c.availableLimit != null ? n(c.availableLimit) : null;
+    if(avail != null && avail > 0) totalAvail += avail;
+    if(total > 0) totalLimitAll += total;
+
+    const usedRatio = (total > 0 && avail != null) ? Math.max(0, Math.min(100, Math.round(((total - avail) / total) * 100))) : null;
+    const isLowAvail = avail != null && avail < 5000;
+    const isHighUsed = usedRatio != null && usedRatio >= 75;
+
+    // 计算今日刷卡的免息天数
+    let freeDays = 0;
+    let windowTag = '未设账单日';
+    let windowTone = 'neutral';
+    let daysSinceStmt = null;
+    let daysToStmt = null;
+
+    if(stmt > 0 && due > 0){
+      const nextStmt = nextMonthlyDay(today, stmt);
+      daysToStmt = Math.round((nextStmt - today) / 86400000);
+      // 上一个账单日距今天数
+      let prevM = today.getMonth(), prevY = today.getFullYear();
+      const candThis = new Date(prevY, prevM, Math.min(stmt, daysInMonth(prevY, prevM)));
+      let lastStmt = candThis;
+      if(candThis > today){
+        prevM -= 1;
+        if(prevM < 0){ prevM = 11; prevY -= 1; }
+        lastStmt = new Date(prevY, prevM, Math.min(stmt, daysInMonth(prevY, prevM)));
+      }
+      daysSinceStmt = Math.round((today - lastStmt) / 86400000);
+
+      // 账单日之后对应的还款日
+      const dueAfterNextStmt = nextMonthlyDay(new Date(nextStmt.getTime() + 86400000), due);
+      freeDays = Math.round((dueAfterNextStmt - today) / 86400000);
+
+      if(daysToStmt <= 3){
+        windowTag = `避开 · ${daysToStmt === 0 ? '今天' : daysToStmt + '天后'}出账（仅${freeDays}天）`;
+        windowTone = 'avoid';
+      } else if(daysSinceStmt <= 6){
+        windowTag = `🟢 账期较长 · 预计账期约 ${freeDays} 天`;
+        windowTone = 'best';
+      } else if(freeDays >= 38){
+        windowTag = `可刷 · 预计账期约 ${freeDays} 天`;
+        windowTone = 'good';
+      } else {
+        windowTag = `一般 · 预计账期约 ${freeDays} 天`;
+        windowTone = 'neutral';
+      }
+    }
+
+    // 工资日接力检测（还款日在主发薪日后 1~7 天）
+    let salarySync = false;
+    if(mainPayDay > 0 && due > 0){
+      const diff = (due - mainPayDay + 31) % 31;
+      if(diff >= 1 && diff <= 7) salarySync = true;
+    }
+
+    // 推荐优先级评分
+    let score = freeDays;
+    if(isHighUsed || isLowAvail) score -= 40;
+    if(windowTone === 'avoid') score -= 30;
+    if(windowTone === 'best') score += 15;
+    if(salarySync) score += 10;
+
+    // 建议文案
+    let advice = '';
+    if(isHighUsed || isLowAvail){
+      advice = `建议只还现有账单/分期，暂停新增刷卡，等分期到期释放空间。`;
+    } else if(windowTone === 'avoid'){
+      advice = `临近 ${stmt} 号账单日，如非必要消费，建议先暂缓并核对还款能力。`;
+    } else if(windowTone === 'best'){
+      advice = `刚过 ${stmt} 号账单日，预计账期较长，实际还款日以银行账单为准${salarySync ? `，还款日接近已录入收入日期` : ''}。`;
+    } else if(stmt > 0 && due > 0){
+      const bestStart = (stmt % 31) + 1;
+      const bestEnd = ((stmt + 4) % 31) + 1;
+      advice = `预计较长账期窗口为每月 ${bestStart}~${bestEnd} 号${salarySync ? `（还款日接近收入日期，金额需另行核对）` : ''}。`;
+    } else {
+      advice = `补充账单日和还款日后，可估算账期，实际免息规则以银行为准。`;
+    }
+
+    // 保留 30% 缓冲后的建议安全周转上限
+    const safeBuffer = avail != null ? Math.max(0, Math.round(avail * 0.7)) : null;
+
+    return {
+      id:c.id, name:c.name, member:c.member, stmt, due, total, avail,
+      usedRatio, isHighUsed, isLowAvail, freeDays, windowTag, windowTone,
+      salarySync, score, advice, safeBuffer
+    };
+  });
+
+  list.sort((a, b) => b.score - a.score);
+  return { list, totalAvail, totalLimitAll, mainPayDay };
+}
+
+function renderCreditCardStrategy(items){
+  const box = document.getElementById('ccStrategyCard');
+  const body = document.getElementById('ccStrategyBody');
+  const sumEl = document.getElementById('ccAvailSummary');
+  if(!box || !body) return;
+
+  const plan = buildCreditCardPlan(items);
+  if(!plan){ box.style.display = 'none'; return; }
+  box.style.display = 'block';
+
+  const safePool = Math.round(plan.totalAvail * 0.7);
+  sumEl.textContent = plan.totalAvail > 0
+    ? `总可用 ¥${money0(plan.totalAvail)} · 额度参考上限 ¥${money0(safePool)}（留30%缓冲）`
+    : `共 ${plan.list.length} 张信用卡`;
+
+  const topPick = plan.list.find(c => !c.isHighUsed && !c.isLowAvail && c.windowTone !== 'avoid');
+  const topBanner = topPick ? `
+    <div class="smooth-tip" style="margin-bottom:10px;">
+      <b>账期排序参考：</b><span class="pill neutral">${esc(topPick.member)}</span><b>${esc(topPick.name)}</b>（${esc(topPick.windowTag)}${topPick.safeBuffer != null ? ` · 额度参考上限 ¥${money0(topPick.safeBuffer)}` : ''}）。
+      ${plan.mainPayDay ? `已记录的主要收入日期为每月 ${plan.mainPayDay} 号，实际能否覆盖账单仍需核对金额。` : ''}
+    </div>` : '';
+
+  body.innerHTML = `<div class="risk-note">信用额度不是可支配收入。以下仅为账期估算，免息须以银行规则为准；有资金缺口时，请优先核对实际偿还能力，避免以贷养贷。</div>` + topBanner + `<div class="cc-plan-grid">${plan.list.map(c => {
+    const cardCls = (c.isHighUsed || c.isLowAvail || c.windowTone === 'avoid') ? 'is-avoid' : (c.windowTone === 'best' ? 'is-best' : '');
+    const statusPill = (c.isHighUsed || c.isLowAvail)
+      ? `<span class="pill warn">控额减负</span>`
+      : `<span class="pill ${c.windowTone === 'avoid' ? 'warn' : (c.windowTone === 'best' ? 'ok' : 'blue')}">${esc(c.windowTag)}</span>`;
+    const syncPill = c.salarySync ? `<span class="pill ok">💰 工资接力</span>` : '';
+    const barColor = c.usedRatio >= 75 ? '#C24E2A' : (c.usedRatio >= 50 ? '#D98A2B' : '#173F2F');
+
+    const limitLine = (c.total > 0 && c.avail != null)
+      ? `可用 <b class="pos mono">¥${money0(c.avail)}</b> / 总额 ¥${money0(c.total)}（已用 ${c.usedRatio}%${c.safeBuffer != null && !c.isHighUsed ? ` · 额度参考 ¥${money0(c.safeBuffer)}` : ''}）`
+      : (c.avail != null ? `可用 <b class="pos mono">¥${money0(c.avail)}</b>` : '未填可用额度');
+
+    return `
+      <div class="cc-plan-card ${cardCls}">
+        <div class="cc-plan-top">
+          <div><span class="pill neutral">${esc(c.member)}</span><span class="cc-plan-name">${esc(c.name)}</span></div>
+          <span class="mono" style="font-size:11.5px;color:var(--text-secondary);">${c.stmt || '?'}号出账 / ${c.due || '?'}号还</span>
+        </div>
+        <div>${statusPill}${syncPill}</div>
+        <div class="cc-plan-meta">${limitLine}</div>
+        ${c.usedRatio != null ? `<div class="cc-bar"><div class="cc-bar-fill" style="width:${c.usedRatio}%;background:${barColor};"></div></div>` : ''}
+        <div class="cc-plan-tip">${esc(c.advice)}</div>
+      </div>`;
+  }).join('')}</div>`;
+}
+
+/* ============================================================
+   到期提醒（已跳过的当期不再留在当前提醒里，下期再见）
+   ============================================================ */
+function currentPeriods(item){
+ const today=new Date(); today.setHours(0,0,0,0);
+ return buildUnits([item]).flatMap(u=>{
+   const day=u.kind==='cc_bill'?u.dueDay:u.day;
+   let date=u.kind==='aggregate'?(day&&!u.finished?cycleDate(day,u.initialIndex):''):u.kind==='once'?u.date:day?fmtDate(new Date(today.getFullYear(),today.getMonth(),Math.min(day,daysInMonth(today.getFullYear(),today.getMonth())))):'';
+   if(!date)return [];
+   if(u.kind==='loan' && day){
+     const records=(db.paidRecords||[]).filter(r=>r.itemId===item.id&&r.name===u.name);
+     if(n(u.terms)>0&&records.length>=n(u.terms))return [];
+     while(records.some(r=>r.date===date)){
+       const d=new Date(date+'T00:00:00'); const m=new Date(d.getFullYear(),d.getMonth()+1,1);
+       date=fmtDate(new Date(m.getFullYear(),m.getMonth(),Math.min(day,daysInMonth(m.getFullYear(),m.getMonth()))));
+     }
+   }
+   const amount=u.kind==='cc_bill'?n(u.billed):u.kind==='once'?n(u.principal):estimateMonthly(u);
+   if(amount<=0)return [];
+   const key=keyOf(item.id,date,u.name), paid=db.paidRecords.some(r=>r.key===key), skipped=db.skipRecords.some(r=>r.key===key);
+   const daysLeft=Math.round((new Date(date+'T00:00:00')-today)/86400000);
+   return [{key,unit:u,itemId:item.id,member:item.member,date,amount,paid,skipped,daysLeft,level:daysLeft<=3?'red':'yellow',isPersonal:!!item.flexible}];
+ });
+}
+function getUpcomingAlerts(){
+ return getFilteredItems().filter(i=>i.kind==='expense').flatMap(currentPeriods).filter(a=>!a.paid&&!a.skipped&&a.daysLeft<=(a.isPersonal?30:7)).sort((a,b)=>a.daysLeft-b.daysLeft);
+}
+function ledgerPeriods(item){
+ if(item.kind!=='expense')return '';
+ const rows=currentPeriods(item);
+ const last=(db.paidRecords||[]).filter(r=>r.itemId===item.id&&r.name===item.name).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ const done=last?`<div class="pill paid">${esc(last.date)} 账单已还（含当期分期）</div>`:'';
+ return `<div class="period-box">${done}${rows.length?rows.map(a=>`<div class="period-row"><div>${esc(a.unit.name)} · ${esc(a.date)} · ¥${money(a.amount)}</div>${a.paid?'<span class="pill paid">本期已还 · 无需重复确认</span>':a.skipped?'<span class="pill amber">提醒已暂缓 · 债务仍保留</span>'+renderActionButtons(a):renderActionButtons(a)}</div>`).join(''):'<span class="muted">暂无可确认的本期金额，请核对账单或还款日。</span>'}</div>`;
+}
+/* ============================================================
+   公共组件渲染（按钮 / 进度条 / 图表 / 排期 / 月度 / 账本）
+   ============================================================ */
+function renderActionButtons(a, compact=false){
+  const cls = compact ? 'style="flex-direction:column;"' : '';
+  return `
+    <div class="alert-btns" ${cls}>
+      <button class="btn-skip" data-act="skip-current"
+        data-item="${esc(a.itemId)}" data-date="${esc(a.date)}"
+        data-amount="${a.amount}" data-name="${esc(a.unit.name)}"
+        data-member="${esc(a.member)}">暂缓提醒</button>
+      <button class="btn-paid" data-act="pay-current"
+        data-item="${esc(a.itemId)}" data-date="${esc(a.date)}"
+        data-amount="${a.amount}" data-name="${esc(a.unit.name)}"
+        data-member="${esc(a.member)}">✓ 已还本期</button>
+    </div>`;
+}
+
+function renderProgress(sim){
+  const el = document.getElementById('progressBanner');
+  if(!el) return;
+  const totalBase = sim.initialNonMortgageDebt + sim.paidTotal;
+  if(totalBase <= 0){ el.style.display = 'none'; return; }
+  const pct = Math.min(100, Math.max(0, Math.round((sim.paidTotal / totalBase) * 100)));
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div class="progress-top">
+      <div class="progress-title">🌱 债务清零推进进度 · 已还 ¥${money0(sim.paidTotal)}</div>
+      <div class="progress-meta mono">已完成 ${pct}% · 剩余非房贷债务 ¥${money0(sim.initialNonMortgageDebt)}</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+  `;
+}
+
+function renderKPIs(sim, ctx){
+  const fullMonths = sim.monthlySummaries.filter(m => !m.isPartial).slice(0, 3);
+  const avgIncome = fullMonths.length ? fullMonths.reduce((s, m) => s + m.incomeTotal, 0) / fullMonths.length : 0;
+  const monthlySurplus = avgIncome - sim.monthlyFixedOut;
+  ctx.avgIncome = avgIncome;
+  ctx.monthlySurplus = monthlySurplus;
+
+  const maxHardGap = Math.max(0, ...sim.monthlySummaries.map(m => m.hardGap));
+  const maxSoftGap = Math.max(0, ...sim.monthlySummaries.map(m => m.softGap));
+  const worstMonth = sim.monthlySummaries.reduce((b, m) => (m.hardGap > (b?.hardGap ?? -1) ? m : b), null);
+  ctx.maxHardGap = maxHardGap; ctx.maxSoftGap = maxSoftGap; ctx.worstMonth = worstMonth;
+
+  let debtClearVal = '—', debtClearSub = '', debtClearCls = 'pos';
+  if(sim.initDebtRigid === 0){ debtClearVal = '已清零'; debtClearSub = '当前没有刚性非房贷债务'; }
+  else if(sim.hasUnscheduledDebt){ debtClearVal = '待补扣款日'; debtClearSub = '有债务未设扣款日'; debtClearCls = 'muted'; }
+  else if(sim.payoffInfo){ debtClearVal = sim.payoffInfo.label; debtClearSub = `约 ${(sim.payoffInfo.offset / 30).toFixed(1)} 个月后`; }
+  else { debtClearVal = '10年内未清零'; debtClearSub = '请核对期数或收入'; debtClearCls = 'neg'; }
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi-card ${sim.payoffInfo ? '' : 'is-alert'}">
+      <div class="kpi-label">预计刚性债务结清日</div>
+      <div class="kpi-val mono ${debtClearCls}">${esc(debtClearVal)}</div>
+      <div class="kpi-sub">${esc(debtClearSub)}</div>
+    </div>
+    <div class="kpi-card ${maxHardGap > 0 ? 'is-alert' : (maxSoftGap > 0 ? 'is-warn' : '')}">
+      <div class="kpi-label">预计累计缺口峰值</div>
+      <div class="kpi-val mono ${maxHardGap > 0 ? 'neg' : (maxSoftGap > 0 ? 'soft-c' : 'pos')}">¥${money0(maxHardGap)}</div>
+      <div class="kpi-sub">${maxHardGap > 0 && worstMonth ? `到 ${esc(worstMonth.label)} 累计透支峰值` : (maxSoftGap > 0 ? `另有可协商缺口 ¥${money0(maxSoftGap)}` : '全程无硬缺口')}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">当前非房贷债务</div>
+      <div class="kpi-val mono neg">¥${money0(sim.initialNonMortgageDebt)}</div>
+      <div class="kpi-sub">刚性 ¥${money0(sim.initDebtRigid)} · 可协商 ¥${money0(sim.initDebtFlexible)}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">固定月供后余额（未扣其他生活费）</div>
+      <div class="kpi-val mono ${monthlySurplus >= 0 ? 'pos' : 'neg'}">${monthlySurplus >= 0 ? '+' : '−'}¥${money0(Math.abs(monthlySurplus))}</div>
+      <div class="kpi-sub">分期 ¥${money0(sim.fixedRigid)} + 房贷 ¥${money0(sim.fixedMortgage)} · 收入 ¥${money0(avgIncome)}</div>
+    </div>
+  `;
+}
+
+function buildMilestones(sim){
+  const ms = [];
+  const cleared = sim.units
+    .filter(u => !u.isMortgage && u.kind !== 'cc_inst' && u.clearedDate && u.initDebt > 0)
+    .sort((a, b) => (a.clearedOffset ?? 99999) - (b.clearedOffset ?? 99999));
+  if(cleared[0]){
+    const per = estimateMonthly(cleared[0]);
+    ms.push({ offset:cleared[0].clearedOffset, date:cleared[0].clearedDate,
+      title:`${cleared[0].name} 清零`, desc:per > 0 ? `每月少还 ¥${money0(per)}` : '少一笔刚性扣款' });
+  }
+  if(sim.initialNonMortgageDebt > 0){
+    const half = sim.initialNonMortgageDebt / 2;
+    const hm = sim.monthlySummaries.find(m => m.endDebt <= half);
+    if(hm) ms.push({ offset:sim.monthlySummaries.indexOf(hm) * 30, date:hm.monthKey,
+      title:'债务减半', desc:`从 ¥${money0(sim.initialNonMortgageDebt)} 降到 ¥${money0(hm.endDebt)}` });
+  }
+  if(sim.payoffInfo) ms.push({ offset:sim.payoffInfo.offset, date:sim.payoffInfo.label,
+    title:'刚性债务清零', desc:'预计刚性非房贷债务结清，其他支出仍需安排' });
+  if(sim.cashFlowInfo) ms.push({ offset:sim.cashFlowInfo.offset, date:sim.cashFlowInfo.label,
+    title:'现金流转正', desc:'预计现金余额转正，仍需保留必要生活资金' });
+  const seen = new Set();
+  return ms.sort((a, b) => a.offset - b.offset).filter(m => !seen.has(m.date) && seen.add(m.date)).slice(0, 4);
+}
+
+function buildSmoothingAdvice(sim){
+  const advice = [];
+  sim.monthlySummaries.filter(m => m.hardGap > 0).forEach(m => {
+    const negEvents = m.events.filter(e => e.amt < 0 && !e.paid && !e.skipped);
+    const softEvents = negEvents.filter(e => e.flexible);
+    const hardEvents = negEvents.filter(e => !e.flexible);
+    const softTotal = softEvents.reduce((s, e) => s + Math.abs(e.amt), 0);
+    const ccTotal = hardEvents.filter(e => /卡|银行/.test(e.name)).reduce((s, e) => s + Math.abs(e.amt), 0);
+    const tips = [];
+    if(softTotal > 0){
+      const names = [...new Set(softEvents.map(e => e.name.replace(/·.*/,'')))].slice(0, 3);
+      tips.push(`联系 <b>${names.map(esc).join('、')}</b> 协商展期，可缓解约 <b class="pos">¥${money0(Math.min(softTotal, m.hardGap))}</b>`);
+    }
+    if(ccTotal > 0){
+      tips.push(`先核对必要支出、实际到期金额与现金余额；不要依靠新增刷卡填补持续性缺口。`);
+    }
+    if(!tips.length) tips.push(`本月缺口来自刚性/单次大额到期，建议提前联系债权人确认可行安排；展期或续贷可能产生费用及信用影响。`);
+    advice.push({ month:m.label, gap:m.hardGap, tips });
+  });
+  return advice.slice(0, 5);
+}
+
+function renderConclusion(sim, viewLabel, ctx){
+  const el = document.getElementById('conclusionCard');
+  const { maxHardGap, maxSoftGap, worstMonth, avgIncome, monthlySurplus } = ctx;
+  const idx6 = Math.min(6, sim.monthlySummaries.length - 1);
+  const debt6 = sim.monthlySummaries[idx6]?.endDebt ?? sim.initialNonMortgageDebt;
+  const debtDrop = Math.max(0, sim.initialNonMortgageDebt - debt6);
+  const debtDropPct = sim.initialNonMortgageDebt > 0 ? Math.round((debtDrop / sim.initialNonMortgageDebt) * 100) : 0;
+
+  el.className = 'conclusion-card ' + (maxHardGap > 0 ? 'alert' : (maxSoftGap > 0 ? 'soft' : ''));
+
+  if(!sim.items.length){el.innerHTML = `<div class="concl-title">从一笔账开始</div><p>当前视图尚未添加账目，暂时无法评估财务状况。先记录可动用现金、收入和近期应还款项，再查看预计现金流。</p><div class="empty-guide">不用一次填完所有信息，先记录最确定的一笔即可。<br><button class="btn" onclick="document.querySelector('.nav-btn[data-tab=ledger]').click();document.querySelector('#tab-ledger').scrollIntoView({block:'start'});">去添加账目 →</button></div>`; return;}
+  const items = [];
+  if(maxHardGap > 0 && worstMonth){
+    items.push(`<li><span class="ico">🔴</span><span>到 <b>${esc(worstMonth.label)}</b>，累计现金缺口峰值约 <b class="neg">¥${money0(maxHardGap)}</b>（是累计值，不是单月）。</span></li>`);
+  } else if(maxSoftGap > 0){
+    items.push(`<li><span class="ico">🟠</span><span>没有硬缺口，只有 <b class="soft-c">¥${money0(maxSoftGap)}</b> 可协商缺口。</span></li>`);
+  } else {
+    items.push(`<li><span class="ico">🟢</span><span>按已录入的收支测算，暂未发现刚性资金缺口。请继续留意生活费及未录入账单。</span></li>`);
+  }
+  if(sim.initialNonMortgageDebt > 0 && sim.payoffInfo){
+    items.push(`<li><span class="ico">🎯</span><span>刚性非房贷债务预计 <b>${esc(sim.payoffInfo.label)}</b> 清零（约 ${(sim.payoffInfo.offset / 30).toFixed(1)} 个月后），届时每月少还分期 <b class="pos">¥${money0(sim.fixedRigid)}</b>。</span></li>`);
+  } else if(sim.initialNonMortgageDebt === 0){
+    items.push(`<li><span class="ico">✅</span><span>当前记录中没有非房贷债务；请确认账目是否完整。</span></li>`);
+  }
+
+  const milestones = buildMilestones(sim);
+  const msHtml = milestones.length ? `
+    <div class="milestone-wrap">
+      <div class="milestone-title">预计改善节点</div>
+      ${milestones.map(m => `
+        <div class="milestone-item">
+          <div class="milestone-dot"></div>
+          <div class="milestone-body">
+            <div class="milestone-date mono">${esc(m.date)}</div>
+            <div class="milestone-name">${esc(m.title)}</div>
+            <div class="milestone-desc">${esc(m.desc)}</div>
+          </div>
+        </div>`).join('')}
+    </div>` : '';
+
+  const advice = buildSmoothingAdvice(sim);
+  const smoothHtml = advice.length ? `
+    <details class="smooth-advice">
+      <summary>资金缺口 · 可核实的应对方向（${advice.length} 个缺口月）</summary>
+      <div class="smooth-body">
+        ${advice.map(a => `
+          <div class="smooth-month">
+            <div class="smooth-month-head"><b>${esc(a.month)}</b><span class="neg mono">硬缺口 ¥${money0(a.gap)}</span></div>
+            <ul>${a.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+          </div>`).join('')}
+      </div>
+    </details>` : '';
+
+  el.innerHTML = `
+    <div class="concl-title">${esc(viewLabel)} · 财务情况与下一步</div>
+    <div class="snap-row">
+      <div class="snap-item"><div class="snap-label">月收入（近期均值）</div><div class="snap-val mono pos">¥${money0(avgIncome)}</div></div>
+      <div class="snap-item"><div class="snap-label">分期月供 + 房贷</div><div class="snap-val mono">¥${money0(sim.fixedRigid + sim.fixedMortgage)}</div><div class="snap-sub">分期 ¥${money0(sim.fixedRigid)} · 房贷 ¥${money0(sim.fixedMortgage)}</div></div>
+      <div class="snap-item"><div class="snap-label">固定月供后余额</div><div class="snap-val mono ${monthlySurplus >= 0 ? 'pos' : 'neg'}">${monthlySurplus >= 0 ? '+' : '−'}¥${money0(Math.abs(monthlySurplus))}</div></div>
+      <div class="snap-item"><div class="snap-label">6 个月债务降幅</div><div class="snap-val mono pos">−¥${money0(debtDrop)}</div><div class="snap-sub">降 ${debtDropPct}%</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">
+      推演起点：现金 <b class="mono">¥${money0(sim.rawStartCash)}</b>${sim.paidTotal > 0 ? ` − 已还 <b class="mono">¥${money0(sim.paidTotal)}</b> = <b class="mono">¥${money0(sim.startCash)}</b>` : ''}
+    </div>
+    <ul class="concl-list" style="margin-top:12px;">${items.join('')}</ul>
+    ${msHtml}
+    ${smoothHtml}
+  `;
+}
+
+function renderAlerts(alerts){
+  const el = document.getElementById('alertBanner');
+  if(!el) return;
+  const paid = getPaidRecords();
+  const skip = getSkipRecords();
+  const footParts = [];
+  if(paid.length) footParts.push(`已还 <b>${paid.length}</b> 笔 ¥${money0(paid.reduce((s,r)=>s+n(r.amount),0))}`);
+  if(skip.length) footParts.push(`已标记暂缓 <b>${skip.length}</b> 笔 ¥${money0(skip.reduce((s,r)=>s+n(r.amount),0))}`);
+  const foot = footParts.length ? `<div class="alert-banner-foot"><span>${footParts.join(' · ')}</span><span>可在账本页随时撤销</span></div>` : '';
+
+  if(!alerts.length){
+    if(paid.length || skip.length){
+      el.className = 'alert-banner ok';
+      el.style.display = 'block';
+      el.innerHTML = `<div class="alert-banner-head"><span>✅</span><span>当前没有待处理的临近还款</span></div>${foot}`;
+    } else {
+      el.style.display = 'none';
+    }
+    return;
+  }
+
+  const urgent = alerts.filter(a => a.level === 'red');
+  const soon = alerts.filter(a => a.level === 'yellow');
+  const totalAmt = alerts.reduce((s, a) => s + a.amount, 0);
+  el.className = 'alert-banner ' + (urgent.length ? 'red' : 'yellow');
+  el.style.display = 'block';
+  const msg = urgent.length
+    ? `未来 7 天有 ${urgent.length} 笔紧急还款${soon.length ? `，另有 ${soon.length} 笔临近` : ''}`
+    : `未来 30 天有 ${soon.length} 笔临近还款`;
+
+  el.innerHTML = `
+    <div class="alert-banner-head"><span>${urgent.length ? '🔴' : '🟡'}</span><span>${msg} · 合计约 ¥${money0(totalAmt)}</span></div>
+    <div class="alert-list">
+      ${alerts.slice(0, 6).map(a => `
+        <div class="alert-item ${a.level === 'red' ? 'is-red' : 'is-yellow'}">
+          <div class="alert-info">
+            <div class="alert-name"><span class="pill ${a.isPersonal ? 'flex' : 'warn'}">${a.isPersonal ? '个人借贷' : '刚性'}</span>${esc(a.unit.name)}</div>
+            <div class="alert-meta">${a.daysLeft === 0 ? '今天到期' : `${a.daysLeft} 天后到期`} · ${esc(a.date)} · 本期应还 <b class="neg mono">¥${money0(a.amount)}</b></div>
+          </div>
+          ${renderActionButtons(a)}
+        </div>`).join('')}
+    </div>
+    ${foot}
+  `;
+}
+
+function attachChartPointer(svg, W, PL, plotW, groupW, series, isLine){
+  const move = clientX => {
+    if(!activeSeries.length) return;
+    const rect = svg.getBoundingClientRect();
+    if(!rect.width) return;
+    const px = (clientX - rect.left) * (W / rect.width);
+    const idx = isLine
+      ? Math.round(Math.min(Math.max((px - PL) / plotW, 0), 1) * (activeSeries.length - 1))
+      : Math.min(series.length - 1, Math.max(0, Math.floor((px - PL) / groupW)));
+    const cur = svg.querySelector(isLine ? '#roadCursor' : '#gapCursor');
+    const cx = isLine ? (PL + (idx / Math.max(series.length - 1, 1)) * plotW) : (PL + idx * groupW + groupW / 2);
+    if(cur){ cur.setAttribute('x1', cx.toFixed(1)); cur.setAttribute('x2', cx.toFixed(1)); }
+    const p = series[idx];
+    if(isLine){
+      document.getElementById('roadDetail').textContent =
+        `${p.fullDate} ｜ 现金 ¥${money(p.bal)} ｜ 刚性 ¥${money(p.endDebtRigid)} ｜ 柔性 ¥${money(p.endDebtFlexible)}`;
+    } else {
+      const state = p.hardGap > 0 ? `硬缺口 ¥${money(p.hardGap)}` : (p.gap > 0 ? `可协商缺口 ¥${money(p.gap)}` : `现金 ¥${money(p.bal)}`);
+      document.getElementById('gapDetail').textContent =
+        `${p.fullDate} ｜ 现金 ¥${money(p.bal)} ｜ 刚性 ¥${money(p.endDebtRigid)} ｜ 柔性 ¥${money(p.endDebtFlexible)} ｜ ${state}`;
+    }
+  };
+  svg.onmousemove = e => move(e.clientX);
+  svg.onclick = e => move(e.clientX);
+  svg.ontouchstart = e => { if(e.touches?.[0]) move(e.touches[0].clientX); };
+  svg.ontouchmove = e => { if(e.touches?.[0]) move(e.touches[0].clientX); };
+}
+
+function renderGapChart(series, isDaily){
+  const svg = document.getElementById('gapSvg');
+  if(!series.length){ svg.innerHTML = ''; return; }
+  const isMobile = window.innerWidth < 640;
+  const W = Math.max(isMobile ? 320 : 720, series.length * (isDaily ? (isMobile ? 12 : 14) : (isMobile ? 22 : 26)) + 90);
+  const H = isMobile ? 260 : 300;
+  const PL = isMobile ? 52 : 66, PR = 20, PT = 24, PB = isMobile ? 38 : 42;
+  const plotW = W - PL - PR, plotH = H - PT - PB;
+  const maxV = Math.max(10000, ...series.map(p => Math.max(p.bal, p.endDebt)));
+  const minV = Math.min(0, ...series.map(p => p.bal));
+  const span = (maxV - minV) || 1;
+  const y = v => PT + (1 - (v - minV) / span) * plotH;
+  const zY = y(0);
+  const groupW = plotW / series.length;
+  const barW = Math.max(2, Math.min(isMobile ? 5 : (isDaily ? 5 : 15), groupW * 0.36));
+
+  let bgRects = '', bars = '';
+  series.forEach((p, i) => {
+    if(p.hardGap > 0 || p.softGap > 0){
+      bgRects += `<rect x="${(PL + i * groupW).toFixed(1)}" y="${PT}" width="${groupW.toFixed(1)}" height="${plotH}" fill="${p.hardGap > 0 ? '#FFF0EC' : '#FFFBF0'}"/>`;
+    }
+    const cx = PL + i * groupW + groupW / 2;
+    const cashX = cx - barW - 0.5, debtX = cx + 0.5;
+    const cashColor = p.bal < 0 ? (p.hardGap > 0 ? '#C24E2A' : '#D98A2B') : '#173F2F';
+    bars += `<rect x="${cashX.toFixed(1)}" y="${y(Math.max(p.bal, 0)).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1.5, y(Math.min(p.bal, 0)) - y(Math.max(p.bal, 0))).toFixed(1)}" rx="2" fill="${cashColor}" opacity="0.88"/>`;
+    const flexH = (p.endDebtFlexible / span) * plotH;
+    const rigidH = (p.endDebtRigid / span) * plotH;
+    let baseY = zY;
+    if(flexH > 0.5){ bars += `<rect x="${debtX.toFixed(1)}" y="${(baseY - flexH).toFixed(1)}" width="${barW.toFixed(1)}" height="${flexH.toFixed(1)}" rx="2" fill="#E8A87C" opacity="0.9"/>`; baseY -= flexH; }
+    if(rigidH > 0.5){ bars += `<rect x="${debtX.toFixed(1)}" y="${(baseY - rigidH).toFixed(1)}" width="${barW.toFixed(1)}" height="${rigidH.toFixed(1)}" rx="2" fill="#8B2E1B" opacity="0.9"/>`; }
+  });
+
+  const grid = Array.from({ length:5 }, (_, k) => {
+    const v = minV + (span * k) / 4;
+    const yv = y(v);
+    return `<line x1="${PL}" y1="${yv.toFixed(1)}" x2="${W - PR}" y2="${yv.toFixed(1)}" stroke="#ECE8DF" stroke-width="1"/>
+      <text x="${PL - 6}" y="${(yv + 4).toFixed(1)}" font-size="${isMobile ? 9 : 11}" fill="#8A958F" text-anchor="end">${Math.round(v / 1000)}k</text>`;
+  }).join('');
+
+  const tickEvery = Math.max(1, Math.ceil(series.length / (isMobile ? 5 : 8)));
+  let xLabels = '';
+  for(let i = 0; i < series.length; i += tickEvery){
+    xLabels += `<text x="${(PL + i * groupW + groupW / 2).toFixed(1)}" y="${H - 12}" font-size="${isMobile ? 9 : 11}" fill="#5C6660" text-anchor="middle">${esc(series[i].label)}</text>`;
+  }
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.style.width = `max(100%, ${W}px)`;
+  svg.innerHTML = `
+    ${bgRects}${grid}
+    <line x1="${PL}" y1="${zY.toFixed(1)}" x2="${W - PR}" y2="${zY.toFixed(1)}" stroke="#8A958F" stroke-width="1.4"/>
+    ${bars}${xLabels}
+    <line id="gapCursor" x1="${PL}" y1="${PT}" x2="${PL}" y2="${H - PB}" stroke="#1A1F1C" stroke-width="1" stroke-dasharray="4 3" opacity="0.45"/>
+  `;
+  attachChartPointer(svg, W, PL, plotW, groupW, series, false);
+}
+
+function renderRoadChart(series){
+  const svg = document.getElementById('roadSvg');
+  if(!series.length){ svg.innerHTML = ''; return; }
+  const isMobile = window.innerWidth < 640;
+  const W = isMobile ? 720 : 960, H = isMobile ? 240 : 260;
+  const PL = isMobile ? 52 : 64, PR = 20, PT = 18, PB = isMobile ? 32 : 34;
+  const allVals = [...series.map(p => p.bal), ...series.map(p => p.endDebtRigid), ...series.map(p => p.endDebtFlexible), 0];
+  const maxV = Math.max(...allVals, 10000);
+  const minV = Math.min(...allVals, -5000);
+  const span = (maxV - minV) || 1;
+  const plotW = W - PL - PR, plotH = H - PT - PB;
+  const x = i => PL + (i / Math.max(series.length - 1, 1)) * plotW;
+  const y = v => PT + (1 - (v - minV) / span) * plotH;
+  const zY = y(0);
+
+  const grid = Array.from({ length:5 }, (_, k) => {
+    const v = minV + (span * k) / 4;
+    const yv = y(v);
+    return `<line x1="${PL}" y1="${yv.toFixed(1)}" x2="${W - PR}" y2="${yv.toFixed(1)}" stroke="#ECE8DF" stroke-width="1"/>
+      <text x="${PL - 6}" y="${(yv + 4).toFixed(1)}" font-size="${isMobile ? 9 : 11}" fill="#8A958F" text-anchor="end">${Math.round(v / 1000)}k</text>`;
+  }).join('');
+
+  const pts = key => series.map((p, i) => `${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join(' ');
+  const midIdx = Math.floor(series.length / 2);
+  const endIdx = series.length - 1;
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.style.width = isMobile ? `max(100%, ${W}px)` : '';
+  svg.innerHTML = `
+    ${grid}
+    <line x1="${PL}" y1="${zY.toFixed(1)}" x2="${W - PR}" y2="${zY.toFixed(1)}" stroke="#8A958F" stroke-width="1.4"/>
+    <polyline fill="none" stroke="#D98A2B" stroke-width="2" stroke-dasharray="5 4" points="${pts('endDebtFlexible')}"/>
+    <polyline fill="none" stroke="#8B2E1B" stroke-width="2.4" stroke-dasharray="6 4" points="${pts('endDebtRigid')}"/>
+    <polyline fill="none" stroke="#173F2F" stroke-width="2.8" points="${pts('bal')}"/>
+    <line id="roadCursor" x1="${PL}" y1="${PT}" x2="${PL}" y2="${H - PB}" stroke="#173F2F" stroke-width="1" stroke-dasharray="4 3" opacity="0.45"/>
+    <text x="${x(0).toFixed(1)}" y="${H - 10}" font-size="${isMobile ? 9 : 11}" fill="#5C6660" text-anchor="middle">${esc(series[0].label)}</text>
+    <text x="${x(midIdx).toFixed(1)}" y="${H - 10}" font-size="${isMobile ? 9 : 11}" fill="#5C6660" text-anchor="middle">${esc(series[midIdx].label)}</text>
+    <text x="${x(endIdx).toFixed(1)}" y="${H - 10}" font-size="${isMobile ? 9 : 11}" fill="#5C6660" text-anchor="middle">${esc(series[endIdx].label)}</text>
+  `;
+  attachChartPointer(svg, W, PL, plotW, 0, series, true);
+}
+
+function renderPayoff(sim, alerts){
+  const groups = {};
+  sim.units.forEach(u => {
+    if(u.isMortgage) return;
+    const key = 'item_' + u.itemId;
+    if(!groups[key]){
+      groups[key] = {
+        itemId:u.itemId, name:u.kind === 'cc_inst' ? u.name.split('·')[0] : u.name,
+        flexible:u.flexible, units:[], initDebt:0, remDebt:0,
+        clearedDate:null, clearedOffset:null, instCount:0, instMonthly:0
+      };
+    }
+    const g = groups[key];
+    g.units.push(u);
+    if(u.kind === 'cc_inst'){
+      g.instCount++;
+      g.instMonthly = +(g.instMonthly + n(u.amount)).toFixed(2);
+    } else {
+      g.initDebt = +(g.initDebt + n(u.initDebt)).toFixed(2);
+      g.remDebt = +(g.remDebt + n(u.remDebt)).toFixed(2);
+      if(u.clearedDate && (!g.clearedDate || u.clearedDate > g.clearedDate)){
+        g.clearedDate = u.clearedDate;
+        g.clearedOffset = u.clearedOffset;
+      }
+    }
+  });
+
+  const list = Object.values(groups)
+    .filter(g => g.initDebt > 0 || g.instCount > 0)
+    .sort((a, b) => a.flexible !== b.flexible ? (a.flexible ? 1 : -1) : (a.clearedOffset ?? 99999) - (b.clearedOffset ?? 99999));
+
+  document.getElementById('payoffTitle').textContent = `债务清零排期（${list.length} 项）`;
+  document.getElementById('payoffList').innerHTML = list.length ? list.map(g => {
+    const billUnit = g.units.find(u => u.kind === 'cc_bill');
+    const loanUnits = g.units.filter(u => u.kind === 'loan');
+    const onceUnit = g.units.find(u => u.kind === 'once');
+    const urg = alerts.find(a => a.itemId === g.itemId);
+
+    const status = g.flexible ? `<span class="pill flex">可协商</span>`
+      : (g.clearedDate ? `<span class="pill ok">${esc(g.clearedDate)} 清零</span>` : `<span class="pill warn">10年内未清零</span>`);
+
+    let modeTag = '', meta = '';
+    if(billUnit){
+      modeTag = `<span class="pill blue">信用卡</span>`;
+      meta = `本期 ¥${money0(billUnit.billed)} · 待出 ¥${money0(billUnit.unbilled)}${g.instCount ? ` · 分期 ${g.instCount} 笔（¥${money0(g.instMonthly)}/期）` : ''}${billUnit.dueDay ? ` · ${billUnit.dueDay}号还` : ''}`;
+    } else if(onceUnit){
+      modeTag = `<span class="pill neutral">单次</span>`;
+      meta = `约定日期 ${esc(onceUnit.date || '未填')}`;
+    } else if(loanUnits.length > 1){
+      modeTag = `<span class="pill neutral">${loanUnits.length} 笔分期</span>`;
+      meta = `合计月供约 ¥${money0(loanUnits.reduce((s, u) => s + estimateMonthly(u), 0))}`;
+    } else if(loanUnits.length === 1){
+      const u = loanUnits[0];
+      modeTag = `<span class="pill neutral">${repayLabel(u.repayMode)}</span>`;
+      meta = `${n(u.terms) > 0 ? `剩 ${u.terms} 期` : '长期'} · 每期约 ¥${money0(estimateMonthly(u))}${u.day ? ` · 每月${u.day}号` : ''}`;
+    }
+
+    const urgentPill = urg ? `<span class="pill ${urg.level === 'red' ? 'urgent-red' : 'urgent-yellow'}">${urg.daysLeft === 0 ? '今天到期' : urg.daysLeft + '天后到期'}</span>` : '';
+    const debtVal = billUnit ? n(billUnit.remDebt) : n(g.remDebt);
+
+    return `
+      <div class="item-card ${urg ? (urg.level === 'red' ? 'urgent-red' : 'urgent-yellow') : ''}">
+        <div style="min-width:0;flex:1;">
+          <div>${status}${urgentPill}${modeTag}<span class="item-title">${esc(g.name)}</span></div>
+          <div class="item-meta">${meta}</div>
+        </div>
+        <div class="item-actions">
+          <div class="item-amount mono ${g.flexible ? 'soft-c' : 'neg'}">¥${money0(debtVal)}</div>
+          ${urg ? renderActionButtons(urg) : ''}
+        </div>
+      </div>`;
+  }).join('') : '<div class="card-desc">当前视图下没有非房贷债务</div>';
+}
+
+function monthStatus(m, fixedOut){
+  if(m.hardGap > 0) return { cls:'is-gap', label:`硬缺口 ¥${money0(m.hardGap)}`, pill:'warn' };
+  if(m.gap > 0) return { cls:'is-soft', label:`可协商 ¥${money0(m.gap)}`, pill:'flex' };
+  if(m.endBal < Math.max(fixedOut, 1)) return { cls:'is-tight', label:'偏紧', pill:'amber' };
+  return { cls:'', label:'安全', pill:'ok' };
+}
+
+function renderMonths(sim){
+  document.getElementById('monthTableBody').innerHTML = sim.monthlySummaries.map(m => {
+    const st = monthStatus(m, sim.monthlyFixedOut);
+    const isOpen = expandedMonthKey === m.monthKey;
+    const detail = isOpen ? `
+      <tr class="detail-drawer"><td colspan="7">
+        <div style="font-weight:700;">${esc(m.label)} 逐笔明细（${m.events.length} 笔）</div>
+        ${m.events.length ? `<div class="ev-grid">${m.events.map(ev => `
+          <div class="ev-chip ${ev.flexible ? 'is-flex' : ''} ${ev.paid ? 'is-paid' : ''} ${ev.skipped ? 'is-skip' : ''}">
+            <span><b class="mono">${esc(ev.date.slice(5))}</b> · ${esc(ev.name)}${ev.paid ? ' <span class="pill paid">已还</span>' : ''}${ev.skipped ? ' <span class="pill skip">跳过</span>' : ''}</span>
+            <span class="mono ${ev.amt >= 0 ? 'pos' : (ev.paid ? 'muted' : (ev.skipped ? 'soft-c' : 'neg'))}" style="font-weight:700;">${ev.amt >= 0 ? '+' : '−'}¥${money(Math.abs(ev.amt))}</span>
+          </div>`).join('')}</div>` : '<div style="margin-top:6px;">当月没有收支记录</div>'}
+      </td></tr>` : '';
+
+    return `
+      <tr class="m-row ${st.cls}" data-act="toggle-month" data-month="${esc(m.monthKey)}">
+        <td class="mono">${isOpen ? '▾' : '▸'} ${esc(m.label)}${m.isPartial ? '（部分月）' : ''}</td>
+        <td class="mono ${m.netFlow >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${m.netFlow >= 0 ? '+' : '−'}¥${money(Math.abs(m.netFlow))}</td>
+        <td class="mono ${m.endBal >= 0 ? 'pos' : 'neg'}" style="font-weight:800;">¥${money(m.endBal)}</td>
+        <td class="mono ${m.hardGap > 0 ? 'neg' : 'muted'}">${m.hardGap > 0 ? '¥' + money(m.hardGap) : '—'}</td>
+        <td class="mono ${m.softGap > 0 ? 'soft-c' : 'muted'}">${m.softGap > 0 ? '¥' + money(m.softGap) : '—'}</td>
+        <td class="mono">¥${money(m.endDebt)}</td>
+        <td><span class="pill ${st.pill}">${st.label}</span></td>
+      </tr>${detail}`;
+  }).join('');
+
+  document.getElementById('monthCards').innerHTML = sim.monthlySummaries.map(m => {
+    const st = monthStatus(m, sim.monthlyFixedOut);
+    const isOpen = expandedMonthKey === m.monthKey;
+    return `
+      <details class="month-card ${st.cls}" ${isOpen ? 'open' : ''} data-act="toggle-month-card" data-month="${esc(m.monthKey)}">
+        <summary><span class="mono">${esc(m.label)}${m.isPartial ? '（部分月）' : ''}</span><span class="pill ${st.pill}" style="margin:0;">${st.label}</span></summary>
+        <div class="mc-grid">
+          <div><label>净现金流</label><b class="${m.netFlow >= 0 ? 'pos' : 'neg'}">${m.netFlow >= 0 ? '+' : '−'}¥${money0(Math.abs(m.netFlow))}</b></div>
+          <div><label>月末现金</label><b class="${m.endBal >= 0 ? 'pos' : 'neg'}">¥${money0(m.endBal)}</b></div>
+          <div><label>月末债务</label><b>¥${money0(m.endDebt)}</b></div>
+        </div>
+        ${isOpen ? `<div class="mc-detail">${m.events.map(ev => `
+          <div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #EEE9DF;font-size:12px;">
+            <span>${esc(ev.date.slice(5))} ${esc(ev.name)}${ev.paid ? ' ·已还' : ''}${ev.skipped ? ' ·跳过' : ''}</span>
+            <span class="mono ${ev.amt >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${ev.amt >= 0 ? '+' : '−'}¥${money(Math.abs(ev.amt))}</span>
+          </div>`).join('') || '<div style="font-size:12px;padding-top:8px;">当月没有收支记录</div>'}</div>` : ''}
+      </details>`;
+  }).join('');
+}
+
+/* ============================================================
+   已还 / 跳过记录管理
+   ============================================================ */
+function addStatusRecord(type, { itemId, date, amount, name, member, cashAlreadyAdjusted=false }){
+  const isPaid = type === 'paid';
+  const targetList = isPaid ? 'paidRecords' : 'skipRecords';
+  const otherList = isPaid ? 'skipRecords' : 'paidRecords';
+  const timeKey = isPaid ? 'paidAt' : 'skippedAt';
+  const key = keyOf(itemId, date, name);
+
+  if((db[targetList] || []).some(r=>r.key===key)) return;
+  if(!isPaid && (db.paidRecords||[]).some(r=>r.key===key)) return;
+  const oldTarget = db[targetList], oldOther = db[otherList];
+  db[targetList] = (db[targetList] || []).filter(r => r.key !== key);
+  db[targetList].push({ key, itemId, date, amount:n(amount), cashAlreadyAdjusted, name, member:member || '本人', [timeKey]:fmtDate(new Date()) });
+  db[otherList] = (db[otherList] || []).filter(r => r.key !== key);
+  try { save(); } catch(err) { db[targetList]=oldTarget; db[otherList]=oldOther; throw err; }
+  render();
+  document.getElementById('reminderModal').classList.remove('open');
+}
+
+function removeStatusRecord(type, keyOrAll){
+  const listKey = type === 'paid' ? 'paidRecords' : 'skipRecords';
+  const label = type === 'paid' ? '已还本期' : '跳过本期';
+  if(keyOrAll === '__ALL__'){
+    const viewList = type === 'paid' ? getPaidRecords() : getSkipRecords();
+    if(!viewList.length || !confirm(`撤销当前视图下全部 ${viewList.length} 笔「${label}」记录？`)) return;
+    const keys = new Set(viewList.map(r => r.key));
+    db[listKey] = (db[listKey] || []).filter(r => !keys.has(r.key));
+  } else {
+    db[listKey] = (db[listKey] || []).filter(r => r.key !== keyOrAll);
+  }
+  save();
+  render();
+}
+
+function renderRecords(){
+  const box = document.getElementById('paidRecordsBox');
+  if(!box) return;
+  const paid = getPaidRecords().slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const skip = getSkipRecords().slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if(!paid.length && !skip.length){ box.innerHTML = ''; return; }
+
+  const block = (type, list, title, color, bg, border, amtCls, undoAct, allAct, timeField) => !list.length ? '' : `
+    <details class="adv" style="margin-bottom:12px;background:${bg};border-color:${border};" ${type === 'paid' ? 'open' : ''}>
+      <summary style="color:${color};">${title} · ${list.length} 笔 · 合计 ¥${money0(list.reduce((s, r) => s + n(r.amount), 0))}</summary>
+      <div class="adv-body" style="margin-top:10px;">
+        <div class="paid-list">
+          ${list.map(r => `
+            <div class="paid-row">
+              <div class="paid-row-info">
+                <div class="paid-row-name">${esc(r.name)}</div>
+                <div class="paid-row-meta">${esc(r.date)} · ${esc(r.member)} · 于 ${esc(r[timeField])} 操作</div>
+              </div>
+              <div class="paid-row-amt ${amtCls}">¥${money0(r.amount)}</div>
+              <button class="paid-row-undo" data-act="${undoAct}" data-key="${esc(r.key)}">撤销</button>
+            </div>`).join('')}
+        </div>
+        <button class="paid-row-undo" data-act="${allAct}"
+          style="margin-top:10px;width:100%;padding:10px;font-size:13px;background:var(--surface);font-weight:700;">
+          🗑 撤销当前视图全部 ${list.length} 笔
+        </button>
+      </div>
+    </details>`;
+
+  box.innerHTML =
+    block('paid', paid, '✅ 已还本期', '#1F6E43', '#F3FAF5', '#B8DCC5', 'pos', 'undo-paid', 'undo-all-paid', 'paidAt') +
+    block('skip', skip, '⏭ 已标记暂缓（仍需核实债务）', '#8A5B00', '#FFF9E5', '#E8CF96', 'soft-c', 'undo-skip', 'undo-all-skip', 'skippedAt');
+}
+
+function renderLedgerItem(item, urgency){
+  const urgClass = urgency ? (urgency.level === 'red' ? 'urgent-red' : 'urgent-yellow') : '';
+  const urgPill = urgency ? `<span class="pill ${urgency.level === 'red' ? 'urgent-red' : 'urgent-yellow'}">${urgency.daysLeft === 0 ? '今天到期' : urgency.daysLeft + '天后'} · ¥${money0(urgency.amount)}</span>` : '';
+  const actCols = (extra='') => `
+    <div class="act-col">
+      ${extra}
+      <button class="act-btn" data-act="edit" data-id="${esc(item.id)}" aria-label="修改账目">修改账目</button>
+      <button class="act-btn del" data-act="del" data-id="${esc(item.id)}">删除</button>
+    </div>`;
+
+  if(item.kind === 'income'){
+    const freqText = item.freq === 'once_date' ? `日期 ${esc(item.date || '未填')}`
+      : item.freq === 'quarterly' ? `季付（基准日后第 ${n(item.day)} 天起，每 90 天）`
+      : item.freq === 'semiannual' ? `半年付（基准日后第 ${n(item.day)} 天起，每 180 天）`
+      : `每月 ${n(item.day)} 号`;
+    return `
+      <div class="item-card ${urgClass}">
+        <div style="min-width:0;flex:1;">
+          <div>${urgPill}<span class="pill ok">收入</span><span class="pill neutral">${esc(item.member)}</span><span class="item-title">${esc(item.name)}</span></div>
+          <div class="item-meta">${freqText} · <b class="mono pos">+¥${money(n(item.amount))}</b></div>
+          ${item.note ? `<div class="item-meta">${esc(item.note)}</div>` : ''}
+        </div>
+        ${actCols(`<button class="act-btn" data-act="receive-income" data-id="${esc(item.id)}">确认到账</button>`)}
+      </div>`;
+  }
+
+  const flexibleTag = item.flexible ? `<span class="pill flex">可协商</span>` : '';
+  const rawInsts = getInsts(item);
+  const agg=buildUnits([item]).find(u=>u.kind==='aggregate');
+  const paidCount=agg?Math.max(0,agg.initialIndex-(item.mode==='credit_card'&&n(item.billed)<=0?1:0)):0;
+  const insts=rawInsts.map(x=>({...x,remainingTerms:Math.max(0,n(x.remainingTerms)-paidCount)}));
+  const instHtml = insts.length
+    ? `<div class="sub-inst-wrap">${insts.map((ins, i) => `<span class="sub-inst-tag mono">${esc(ins.name || '分期'+(i+1))} ¥${money0(ins.amount)} · ${n(ins.day)}号 · 剩${n(ins.remainingTerms)}期</span>`).join('')}</div>`
+    : '';
+
+  if(item.mode === 'credit_card'){
+    const instFirst = +insts.reduce((s, x) => s + n(x.amount), 0).toFixed(2);
+    const limitTxt = (n(item.totalLimit) > 0 && item.availableLimit != null)
+      ? ` · 可用 ¥${money0(item.availableLimit)} / ¥${money0(item.totalLimit)}`
+      : (item.availableLimit != null ? ` · 可用 ¥${money0(item.availableLimit)}` : '');
+    return `
+      <div class="item-card ${urgClass}">
+        <div style="min-width:0;flex:1;">
+          <div>${urgPill}<span class="pill warn">信用卡</span>${flexibleTag}<span class="pill neutral">${esc(item.member)}</span><span class="item-title">${esc(item.name)}</span></div>
+          <div class="item-meta">账单日 ${n(item.stmtDay) || '未填'} 号 · 还款日 ${n(item.dueDay) || '未填'} 号${limitTxt}<br/>下一笔待还 <b class="neg">¥${money0(agg?.amount||0)}</b> · 待出 <b>¥${money0(item.unbilled)}</b>${insts.length ? ` · 分期 ${insts.length} 笔（首期 ¥${money0(instFirst)}）` : ''}</div>
+          ${instHtml}
+          ${ledgerPeriods(item)}
+          ${item.note ? `<div class="item-meta">${esc(item.note)}</div>` : ''}
+        </div>
+        ${actCols()}
+      </div>`;
+  }
+
+  const isOnce = item.mode === 'once_date';
+  const timeText = isOnce ? `约定日期：${esc(item.date || '未填')}` : (insts.length ? '按各分期扣款日' : `每月 ${n(item.day) || '未填'} 号`);
+  const per = insts.length ? +insts.reduce((s, x) => s + n(x.amount), 0).toFixed(2) : n(item.amount);
+
+  return `
+    <div class="item-card ${urgClass}">
+      <div style="min-width:0;flex:1;">
+        <div>
+          ${urgPill}
+          ${item.isMortgage ? '<span class="pill blue">房贷</span>' : `<span class="pill warn">${isOnce ? '单次' : (insts.length ? '多笔分期' : '分期/支出')}</span>`}
+          ${flexibleTag}<span class="pill neutral">${esc(item.member)}</span><span class="item-title">${esc(item.name)}</span>
+        </div>
+        <div class="item-meta">${timeText}${isOnce ? '' : ` · ${repayLabel(item.repayMode)}`} · ${insts.length ? '合计月供' : '每期'} <b class="neg">¥${money0(per)}</b></div>
+        ${instHtml}
+          ${ledgerPeriods(item)}
+        ${item.note ? `<div class="item-meta">${esc(item.note)}</div>` : ''}
+      </div>
+      ${actCols(isOnce ? `<button class="act-btn ext" data-act="extend" data-id="${esc(item.id)}" aria-label="调整预计还款日期">调整日期</button>` : '')}
+    </div>`;
+}
+
+function renderLedger(sim, alerts){
+  const incomeItems = sim.items.filter(i => i.kind === 'income');
+  const expenseItems = sim.items.filter(i => i.kind === 'expense');
+  const urgMap = {};
+  alerts.forEach(a => { if(!urgMap[a.itemId] || a.level === 'red') urgMap[a.itemId] = a; });
+
+  document.getElementById('ledgerListTitle').textContent = `当前账本（${getMember() === 'ALL' ? '家庭合并' : getMember()}）`;
+  document.getElementById('ledgerList').innerHTML = `
+    <div class="ledger-group-title">支出 / 债务（${expenseItems.length}）</div>
+    ${expenseItems.length ? expenseItems.map(it => renderLedgerItem(it, urgMap[it.id])).join('') : '<div class="card-desc">暂无支出</div>'}
+    <div class="ledger-group-title">收入（${incomeItems.length}）</div>
+    ${incomeItems.length ? incomeItems.map(it => renderLedgerItem(it)).join('') : '<div class="card-desc">暂无收入</div>'}
+  `;
+}
+
+function renderActionPlan(sim){
+ const el=document.getElementById('actionPlan');
+ const items=sim.items; const now=new Date(); now.setHours(0,0,0,0);
+ const future=items.filter(i=>i.kind==='expense'&&i.mode==='once_date'&&i.date>=fmtDate(now)).sort((a,b)=>a.date.localeCompare(b.date));
+ const relief={}; items.filter(i=>i.kind==='expense'&&!i.isMortgage).forEach(i=>getInsts(i).forEach(x=>{if(x.remainingTerms>0){const t=x.remainingTerms;relief[t]=(relief[t]||0)+n(x.amount);}}));
+ const milestones=Object.entries(relief).sort((a,b)=>Number(a[0])-Number(b[0])).slice(0,6);let cumulative=0;
+ const gaps=sim.monthlySummaries.filter(m=>m.hardGap>0).slice(0,3);
+ const warnings=[]; if(items.some(i=>i.isMortgage&&!i.day))warnings.push('房贷扣款日缺失：该笔月供可能未进入逐日现金流。');
+ if(items.some(i=>i.mode==='credit_card'&&getInsts(i).length))warnings.push('信用卡账单可能已包含当期分期，需逐卡核对，避免重复计算。');
+ if(items.some(i=>i.kind==='income'&&['quarterly','semiannual'].includes(i.freq)))warnings.push('季度收入按原程序相对天数推算，需确认真实到账日期。');
+ if(items.some(i=>i.mode==='credit_card'&&n(i.billed)>0))warnings.push('已出账单需核对是否逾期或已付；原模型从今天开始推算，可能漏掉过去到期款。');
+ el.innerHTML=`<div class="action-kicker">你的下一步 · 行动路线图</div><h2>压力有数字，改善也有数字。</h2><p>先保住生活与现金安全，再逐笔处理到期债务。下面是按当前筛选账目生成的行动参考，不代表已经获得展期或足额资金。</p><div class="action-grid"><div><h3>近期必须处理</h3><p>当前可动用现金：<b>¥${money(sim.startCash)}</b></p>${future.slice(0,5).map(i=>`<div class="action-row"><span>${esc(i.date)} · ${esc(i.name)}</span><b>¥${money(i.amount)}</b></div>`).join('')||'<p>暂无已登记的未来一次性到期款。</p>'}<p>先联系大额到期债权人确认书面方案；保留基本生活费，勿用新增高息债务掩盖缺口。</p></div><div><h3>看得见的减负</h3><p>按剩余分期期数估算，假设每期正常偿付、无新增借款：</p>${milestones.map(([t,a])=>{cumulative+=a;return `<div class="action-row"><span>完成 ${t} 期后</span><b>累计月供减少 ¥${money(cumulative)}</b></div>`}).join('')||'<p>暂无可计算的分期减负节点。</p>'}<p>仅统计已录入分期明细，不等于现金已转正。</p></div></div><h3>资金预警与行动</h3>${gaps.map(m=>`<div class="action-row"><span>${esc(m.label)} · 原模型预计累计缺口</span><b class="neg">¥${money(m.hardGap)}</b></div>`).join('')||'<p>原模型暂未显示硬缺口，仍需核对全部支出。</p>'}<p>今天：核对银行实际应还与已还记录。未来一周：确认收入到账日期、必要生活费及大额到期的协商选项。每次还款后更新账本。</p><details open class="adv"><summary>测算前需要核对的事项</summary><div class="adv-body">${warnings.map(w=>`<p>• ${esc(w)}</p>`).join('')}<p>本账本不构成金融建议；未确认的生活费、利息、逾期费用及新消费可能改变结果。预计结清不代表资金足够。</p></div></details><button class="btn-soft" onclick="document.querySelector('.nav-btn[data-tab=ledger]').click();document.querySelector('#tab-ledger').scrollIntoView({block:'start'})">去核对账本 →</button>`;
+}
+
+function render(){
+  const member = getMember();
+  const viewLabel = member === 'ALL' ? '家庭合并' : member;
+  const sim = simulate();
+  const alerts = getUpcomingAlerts();
+  const ctx = {};
+
+  renderPool(sim);
+  renderActionPlan(sim);
+  renderProgress(sim);
+  renderKPIs(sim, ctx);
+  renderConclusion(sim, viewLabel, ctx);
+  renderCreditCardStrategy(sim.items);
+  renderAlerts(alerts);
+
+  const useDaily = horizon === '90';
+  const series = useDaily ? sim.daily90 : sim.monthlySeries;
+  activeSeries = series;
+  const hLabel = useDaily ? '近 90 天' : '全周期';
+
+  document.getElementById('gapTitle').textContent = `${hLabel} · 现金余额与剩余债务`;
+  document.getElementById('roadTitle').textContent = `${hLabel} · 债务清零进度`;
+  document.getElementById('monthTableTitle').textContent = `每月现金流与缺口（${viewLabel}）`;
+
+  renderGapChart(series, useDaily);
+  renderRoadChart(series);
+  renderPayoff(sim, alerts);
+  renderMonths(sim);
+  renderRecords();
+  renderLedger(sim, alerts);
+  maybeShowReminder(alerts);
+  updateCashSum();
+}
+
+function maybeShowReminder(alerts){
+  const tomorrow = alerts.filter(a => a.daysLeft === 1);
+  if(!tomorrow.length) return;
+  const todayKey = fmtDate(new Date());
+  if(localStorage.getItem(REMINDER_SHOWN_KEY) === todayKey) return;
+  localStorage.setItem(REMINDER_SHOWN_KEY, todayKey);
+
+  const total = tomorrow.reduce((s, a) => s + a.amount, 0);
+  const tomorrowDate = fmtDate(new Date(Date.now() + 86400000));
+  document.getElementById('reminderBody').innerHTML = `
+    <div style="font-size:13.5px;margin-bottom:12px;">明天（${tomorrowDate}）有 <b class="neg">${tomorrow.length}</b> 笔还款到期，合计约 <b class="neg mono">¥${money0(total)}</b>。</div>
+    <div class="stack">
+      ${tomorrow.map(a => `
+        <div class="item-card ${a.isPersonal ? 'urgent-yellow' : 'urgent-red'}">
+          <div style="min-width:0;flex:1;">
+            <div><span class="pill ${a.isPersonal ? 'flex' : 'warn'}">${a.isPersonal ? '个人借贷' : '刚性'}</span><span class="item-title">${esc(a.unit.name)}</span></div>
+            <div class="item-meta">还款日 ${esc(a.date)} · 本期应还 ¥${money0(a.amount)}</div>
+          </div>
+          ${renderActionButtons(a, true)}
+        </div>`).join('')}
+    </div>`;
+  document.getElementById('reminderModal').classList.add('open');
+}
+
+/* ============================================================
+   表单、弹窗与数据导入导出
+   ============================================================ */
+function createInstRowHtml(inst={}, idx=0){
+  return `
+    <div class="inst-row" data-inst-row>
+      <input type="text" class="inst-name" value="${esc(inst.name || '分期'+(idx+1))}" placeholder="分期名称" />
+      <input type="number" step="0.01" class="inst-amt mono" value="${n(inst.amount)}" placeholder="每期金额" inputmode="decimal" />
+      <input type="number" min="0" max="31" class="inst-day mono" value="${n(inst.day)}" placeholder="几号" inputmode="numeric" />
+      <input type="number" min="0" class="inst-terms mono" value="${n(inst.remainingTerms)}" placeholder="期数" inputmode="numeric" />
+      <select class="inst-mode">
+        <option value="equal" ${(!inst.repayMode || inst.repayMode === 'equal') ? 'selected' : ''}>等额本息</option>
+        <option value="equal_principal" ${inst.repayMode === 'equal_principal' ? 'selected' : ''}>等额本金</option>
+        <option value="interest_first" ${inst.repayMode === 'interest_first' ? 'selected' : ''}>先息后本</option>
+        <option value="once" ${inst.repayMode === 'once' ? 'selected' : ''}>一次性还本</option>
+      </select>
+      <button type="button" class="btn-rm" data-inst-remove>删</button>
+    </div>`;
+}
+
+function refreshInstSummary(panel){
+  if(!panel) return;
+  const sum = panel.querySelector('.inst-summary');
+  if(!sum) return;
+  const list = Array.from(panel.querySelectorAll('[data-inst-row]')).map(r => ({
+    amount:n(r.querySelector('.inst-amt')?.value),
+    terms:n(r.querySelector('.inst-terms')?.value)
+  })).filter(x => x.amount > 0);
+  if(!list.length){ sum.style.display = 'none'; return; }
+  const per = +list.reduce((s, x) => s + x.amount, 0).toFixed(2);
+  const total = +list.reduce((s, x) => s + (x.terms > 0 ? x.amount * x.terms : x.amount), 0).toFixed(2);
+  sum.style.display = 'block';
+  sum.innerHTML = `${list.length} 笔分期 · 常规月供约 <b class="mono">¥${money(per)}</b> · 本金合计 <b class="mono">¥${money(total)}</b>`;
+}
+
+function collectInst(container){
+  if(!container) return [];
+  return Array.from(container.querySelectorAll('[data-inst-row]')).map((r, i) => ({
+    name:r.querySelector('.inst-name')?.value.trim() || `分期${i+1}`,
+    amount:n(r.querySelector('.inst-amt')?.value),
+    day:n(r.querySelector('.inst-day')?.value),
+    remainingTerms:n(r.querySelector('.inst-terms')?.value),
+    repayMode:r.querySelector('.inst-mode')?.value || 'equal'
+  })).filter(x => x.amount > 0);
+}
+
+function switchEntryTab(mode){
+  document.querySelectorAll('#entryTabGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.entry === mode));
+  document.getElementById('expenseForm').style.display = mode === 'expense' ? 'grid' : 'none';
+  document.getElementById('incomeForm').style.display = mode === 'income' ? 'grid' : 'none';
+}
+
+function switchExpenseMode(){
+  const mode = document.getElementById('eMode').value;
+  document.querySelectorAll('#expenseForm [data-mode]').forEach(el => {
+    const modes = el.dataset.mode.split(' ');
+    el.style.display = modes.includes(mode) ? (el.classList.contains('full') ? 'block' : 'flex') : 'none';
+  });
+  const amtLabel = document.getElementById('eAmtLabel');
+  const amtHint = document.getElementById('eAmtHint');
+  if(mode === 'once_date'){ amtLabel.textContent = '到期应还金额（元）'; amtHint.textContent = ''; }
+  else if(mode === 'installment'){
+    const rm = document.getElementById('eRepayMode').value;
+    const hints = {
+      interest_first:['每期利息（元，可留 0 按利率算）','先息后本：平时还利息，末期还本金。'],
+      equal_principal:['首期月供（元，可留 0 自动算）','等额本金：每期本金固定，月供逐月递减。'],
+      once:['每期金额（元）','一次性还本：期间不还，末期一次性归还本金。'],
+      equal:['每期金额（元）','等额本息：每期还款额固定。']
+    };
+    [amtLabel.textContent, amtHint.textContent] = hints[rm] || hints.equal;
+  }
+}
+
+function switchIncomeFreq(){
+  const freq = document.getElementById('iFreq').value;
+  const isOnce = freq === 'once_date';
+  const isInterval = freq === 'quarterly' || freq === 'semiannual';
+  document.getElementById('iDateBox').style.display = isOnce ? 'flex' : 'none';
+  document.getElementById('iDayBox').style.display = isOnce ? 'none' : 'flex';
+  document.getElementById('iDayLabel').textContent = isInterval ? '距离下次到账还有多少天（1~365）' : '每月几号（1~31）';
+  document.getElementById('iDay').max = isInterval ? '365' : '31';
+}
+
+function addExpense(e){
+  e.preventDefault();
+  const member = document.getElementById('eMember').value;
+  const mode = document.getElementById('eMode').value;
+  const name = document.getElementById('eName').value.trim();
+  if(!name) return;
+  const flexible = document.getElementById('eFlexible').checked;
+  const isMortgage = document.getElementById('eIsMortgage').checked;
+  const note = document.getElementById('eNote').value.trim();
+  const insts = collectInst(document.getElementById('expInstList'));
+  const instSum = +insts.reduce((s, x) => s + x.amount, 0).toFixed(2);
+  const id = 'e_' + Date.now();
+
+  if(mode === 'credit_card'){
+    const availRaw = document.getElementById('eCcAvail').value.trim();
+    const billed = n(document.getElementById('eCcBilled').value);
+    db.items.push({
+      id, member, kind:'expense', mode:'credit_card', flexible, isMortgage:false, name,
+      totalLimit:n(document.getElementById('eCcTotal').value),
+      availableLimit:availRaw === '' ? null : n(availRaw),
+      billed, unbilled:n(document.getElementById('eCcUnbilled').value),
+      stmtDay:n(document.getElementById('eCcStmt').value),
+      dueDay:n(document.getElementById('eCcDue').value),
+      amount:billed, installments:insts, note
+    });
+  } else if(mode === 'once_date'){
+    db.items.push({
+      id, member, kind:'expense', mode:'once_date', flexible, isMortgage, name,
+      amount:n(document.getElementById('eAmount').value), date:document.getElementById('eDate').value || '', note
+    });
+  } else {
+    db.items.push({
+      id, member, kind:'expense', mode:'installment', flexible, isMortgage, name,
+      amount:insts.length ? instSum : n(document.getElementById('eAmount').value),
+      day:n(document.getElementById('eDay').value),
+      remainingTerms:n(document.getElementById('eTerms').value),
+      repayMode:document.getElementById('eRepayMode').value,
+      apr:n(document.getElementById('eApr').value),
+      principal:n(document.getElementById('ePrincipal').value),
+      installments:insts, note
+    });
+  }
+
+  save(); e.target.reset();
+  document.getElementById('expInstList').innerHTML = '';
+  refreshInstSummary(document.querySelector('#expenseForm .inst-panel'));
+  switchExpenseMode(); render();
+}
+
+function addIncome(e){
+  e.preventDefault();
+  const name = document.getElementById('iName').value.trim();
+  if(!name) return;
+  db.items.push({
+    id:'i_' + Date.now(), member:document.getElementById('iMember').value, kind:'income', name,
+    poolAnchor:fmtDate(new Date()), freq:document.getElementById('iFreq').value, amount:n(document.getElementById('iAmount').value),
+    day:n(document.getElementById('iDay').value), date:document.getElementById('iDate').value || '',
+    note:document.getElementById('iNote').value.trim()
+  });
+  save(); e.target.reset(); switchIncomeFreq(); render();
+}
+
+function openEditModal(id){
+  const it = db.items.find(x => x.id === id);
+  if(!it) return;
+  editingId = id;
+  document.getElementById('editTitle').textContent = `修改 · ${it.member} · ${it.name}`;
+
+  const insts = Array.isArray(it.installments) ? it.installments : [];
+  const instEditor = (it.kind === 'expense' && it.mode !== 'once_date') ? `
+    <div class="f-group full"><div class="inst-panel">
+      <div class="inst-top"><div class="card-desc">分期明细（按“账单 + 分期”计）</div><button type="button" class="btn-soft" data-act="add-modal-inst">+ 添加</button></div>
+      <div class="inst-summary" style="display:none;"></div>
+      <div class="modal-inst-list" oninput="refreshInstSummary(this.closest('.inst-panel'))">${insts.map((x, i) => createInstRowHtml(x, i)).join('')}</div>
+    </div></div>` : '';
+
+  const commonTop = `<div class="f-group full"><label>名称</label><input type="text" id="edName" value="${esc(it.name)}" /></div>`;
+  const commonBot = `<div class="f-group full"><label>备注</label><input type="text" id="edNote" value="${esc(it.note || '')}" /></div>`;
+  const flexChk = `<div class="f-group full"><label class="chk-label"><input type="checkbox" id="edFlexible" ${it.flexible ? 'checked' : ''}/> 可协商债务</label></div>`;
+
+  let body = '';
+  if(it.kind === 'income'){
+    body = `${commonTop}
+      <div class="f-group"><label>金额（元）</label><input type="number" step="0.01" id="edAmount" value="${n(it.amount)}" inputmode="decimal" /></div>
+      <div class="f-group"><label>每月几号 / 天数</label><input type="number" min="0" id="edDay" value="${n(it.day)}" inputmode="numeric" /></div>${commonBot}`;
+  } else if(it.mode === 'credit_card'){
+    const availVal = (it.availableLimit == null || it.availableLimit === undefined) ? '' : n(it.availableLimit);
+    body = `${commonTop}
+      <div class="f-group"><label>总额度（元，用于缓冲规划）</label><input type="number" step="0.01" id="edTotal" value="${n(it.totalLimit)}" inputmode="decimal" /></div>
+      <div class="f-group"><label>可用额度（元，用于缓冲规划）</label><input type="number" step="0.01" id="edAvail" value="${availVal}" placeholder="可选" inputmode="decimal" /></div>
+      <div class="f-group"><label>当期待还总额（含当期分期，元）</label><input type="number" step="0.01" id="edBilled" value="${n(it.billed)}" inputmode="decimal" /></div>
+      <div class="f-group"><label>待出账单预计总额（含下期分期，元）</label><input type="number" step="0.01" id="edUnbilled" value="${n(it.unbilled)}" inputmode="decimal" /></div>
+      <div class="f-group"><label>账单日</label><input type="number" min="0" max="31" id="edStmtDay" value="${n(it.stmtDay)}" inputmode="numeric" /></div>
+      <div class="f-group"><label>最后还款日</label><input type="number" min="0" max="31" id="edDueDay" value="${n(it.dueDay)}" inputmode="numeric" /></div>
+      ${flexChk}${instEditor}${commonBot}`;
+  } else if(it.mode === 'once_date'){
+    body = `${commonTop}
+      <div class="f-group full"><label>金额（元）</label><input type="number" step="0.01" id="edAmount" value="${n(it.amount)}" inputmode="decimal" /></div>
+      <div class="f-group full"><label>日期</label><input type="date" id="edDate" value="${esc(it.date || '')}" /></div>
+      ${flexChk}${commonBot}`;
+  } else {
+    body = `${commonTop}
+      <div class="f-group"><label>每期金额（元）</label><input type="number" step="0.01" id="edAmount" value="${n(it.amount)}" inputmode="decimal" /></div>
+      <div class="f-group"><label>每月几号 / 天数</label><input type="number" min="0" max="31" id="edDay" value="${n(it.day)}" inputmode="numeric" /></div>
+      <div class="f-group"><label>剩余期数（0=长期）</label><input type="number" min="0" id="edTerms" value="${n(it.remainingTerms)}" inputmode="numeric" /></div>
+      <div class="f-group"><label>还款方式</label>
+        <select id="edRepayMode">
+          ${Object.entries(REPAY_LABELS).map(([k, v]) => `<option value="${k}" ${it.repayMode === k ? 'selected' : ''}>${v}</option>`).join('')}
+        </select>
+      </div>
+      <div class="f-group"><label>年利率（%）</label><input type="number" step="0.01" id="edApr" value="${n(it.apr)}" inputmode="decimal" /></div>
+      <div class="f-group"><label>剩余本金（元，可选）</label><input type="number" step="0.01" id="edPrincipal" value="${n(it.principal)}" inputmode="decimal" /></div>
+      <div class="f-group"><label>是否房贷</label>
+        <select id="edMortgage"><option value="0" ${it.isMortgage ? '' : 'selected'}>否</option><option value="1" ${it.isMortgage ? 'selected' : ''}>是</option></select>
+      </div>${flexChk}${instEditor}${commonBot}`;
+  }
+
+  document.getElementById('editBody').innerHTML = body;
+  document.getElementById('editModal').classList.add('open');
+  refreshInstSummary(document.querySelector('#editBody .inst-panel'));
+}
+
+function closeEditModal(){ editingId = null; document.getElementById('editModal').classList.remove('open'); }
+
+function saveEditModal(){
+  const it = db.items.find(x => x.id === editingId);
+  if(!it) return;
+  it.name = document.getElementById('edName')?.value.trim() || it.name;
+  it.note = document.getElementById('edNote')?.value.trim() || '';
+  const flexEl = document.getElementById('edFlexible');
+  if(flexEl) it.flexible = flexEl.checked;
+  const instBox = document.querySelector('#editBody .modal-inst-list');
+  if(instBox) it.installments = collectInst(instBox);
+  const instSum = Array.isArray(it.installments) ? +it.installments.reduce((s, x) => s + x.amount, 0).toFixed(2) : 0;
+
+  if(it.kind === 'income'){
+    it.amount = n(document.getElementById('edAmount')?.value);
+    it.day = n(document.getElementById('edDay')?.value);
+  } else if(it.mode === 'credit_card'){
+    it.totalLimit = n(document.getElementById('edTotal')?.value);
+    const availRaw = document.getElementById('edAvail')?.value.trim();
+    it.availableLimit = availRaw === '' ? null : n(availRaw);
+    it.billed = n(document.getElementById('edBilled')?.value);
+    it.unbilled = n(document.getElementById('edUnbilled')?.value);
+    it.stmtDay = n(document.getElementById('edStmtDay')?.value);
+    it.dueDay = n(document.getElementById('edDueDay')?.value);
+    it.amount = it.billed;
+  } else if(it.mode === 'once_date'){
+    it.amount = n(document.getElementById('edAmount')?.value);
+    it.date = document.getElementById('edDate')?.value || '';
+  } else {
+    it.amount = instSum > 0 ? instSum : n(document.getElementById('edAmount')?.value);
+    it.day = n(document.getElementById('edDay')?.value);
+    it.remainingTerms = n(document.getElementById('edTerms')?.value);
+    it.repayMode = document.getElementById('edRepayMode')?.value || 'equal';
+    it.apr = n(document.getElementById('edApr')?.value);
+    it.principal = n(document.getElementById('edPrincipal')?.value);
+    it.isMortgage = document.getElementById('edMortgage')?.value === '1';
+  }
+  save(); closeEditModal(); render();
+}
+
+function openExtendModal(id){
+  const it = db.items.find(x => x.id === id);
+  if(!it) return;
+  extendingId = id;
+  document.getElementById('extendTitle').textContent = `展期 · ${it.member} · ${it.name}`;
+  document.getElementById('extendCurrent').value = it.date || '未设置';
+  document.getElementById('extendDate').value = it.date || '';
+  document.getElementById('extendDays').value = '';
+  document.getElementById('extendModal').classList.add('open');
+}
+function closeExtendModal(){ extendingId = null; document.getElementById('extendModal').classList.remove('open'); }
+function saveExtend(){
+  const it = db.items.find(x => x.id === extendingId);
+  if(!it) return;
+  const days = n(document.getElementById('extendDays').value);
+  const dateStr = document.getElementById('extendDate').value;
+  if(days > 0){
+    const base = it.date ? new Date(it.date + 'T00:00:00') : new Date();
+    base.setDate(base.getDate() + days);
+    it.date = fmtDate(base);
+  } else if(/^\d{4}-\d{2}-\d{2}$/.test(dateStr)){
+    it.date = dateStr;
+  } else {
+    alert('请填写新的日期或顺延天数');
+    return;
+  }
+  save(); closeExtendModal(); render();
+}
+
+function delItem(id){
+  const it = db.items.find(x => x.id === id);
+  if(!it || !confirm(`确定删除“${it.name}”吗？`)) return;
+  db.items = db.items.filter(x => x.id !== id);
+  save(); render();
+}
+
+function exportJson(){
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `陪你上岸-财务备份-${fmtDate(new Date())}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importJsonFile(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const p = JSON.parse(reader.result);
+      if(!Array.isArray(p.items) || !confirm('导入将覆盖当前账本，确定吗？')) return;
+      db = {
+        cashByMember:{ '本人':n(p?.cashByMember?.['本人']), '配偶':n(p?.cashByMember?.['配偶']) },
+        poolReceipts: Array.isArray(p.poolReceipts) ? p.poolReceipts : [], poolAnchor: p.poolAnchor || "2026-12-06",
+        paidRecords:normalizeRecordList(p?.paidRecords, 'paidAt'),
+        skipRecords:normalizeRecordList(p?.skipRecords, 'skippedAt'),
+        items:p.items.map(normalizeItem)
+      };
+      save(); syncCash(); render();
+      alert('导入成功！');
+    }catch{
+      alert('导入失败：请选择有效的 JSON 备份文件。');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetData(){
+  if(!confirm('确定清空所有数据吗？')) return;
+  db = emptyDb(); db.poolAnchor=fmtDate(new Date()); db.poolReceipts=[];
+  save(); syncCash(); render();
+}
+
+function syncCash(){
+  document.getElementById('cashSelf').value = n(db.cashByMember['本人']) || '';
+  document.getElementById('cashSpouse').value = n(db.cashByMember['配偶']) || '';
+  updateCashSum();
+}
+function updateCashSum(){
+  const total = poolBalance('ALL');
+  const top = document.getElementById('cashSumTop');
+  const sum = document.getElementById('cashSum');
+  if(top) top.textContent = '¥' + money(total);
+  if(sum) sum.textContent = '¥' + money(total);
+}
+
+let paymentTimer;
+function paymentNotice(message){const t=document.getElementById('paymentToast');t.textContent=message;t.style.display='block';clearTimeout(paymentTimer);paymentTimer=setTimeout(()=>t.style.display='none',6500);}
+document.addEventListener('click', e => {
+  const rmInst = e.target.closest('[data-inst-remove]');
+  if(rmInst){
+    const panel = rmInst.closest('.inst-panel');
+    rmInst.closest('[data-inst-row]').remove();
+    refreshInstSummary(panel);
+    return;
+  }
+
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const act = el.dataset.act;
+  const id = el.dataset.id;
+
+  switch(act){
+    case 'receive-income': openReceipt(id); break;
+    case 'undo-receipt': undoReceipt(id); break;
+    case 'pay-current': {
+      const amt = n(el.dataset.amount), name = el.dataset.name;
+      const record = { itemId:el.dataset.item, date:el.dataset.date, amount:amt, name, member:el.dataset.member };
+      const modal = document.getElementById('paymentConfirm');
+      document.getElementById('paymentText').textContent = `确认已实际偿还「${name}」¥${money(amt)}？\n将从资金池扣款。若期初现金已经反映这笔付款，请勾选下方选项，避免重复扣款。`;
+      modal.classList.add('open');
+      document.getElementById('paymentCancel').onclick = () => modal.classList.remove('open');
+      document.getElementById('cashAlreadyAdjusted').checked=false;
+      document.getElementById('paymentOK').onclick = () => {
+        record.cashAlreadyAdjusted=document.getElementById('cashAlreadyAdjusted').checked;
+        modal.classList.remove('open');
+        try {
+          addStatusRecord('paid', record);
+          document.querySelector('.nav-btn[data-tab="ledger"]').click();
+          document.getElementById('paidRecordsBox').scrollIntoView({block:'center',behavior:'smooth'});
+          paymentNotice(`已记录还款 ¥${money(amt)}，又完成了一步。可在账本撤销。`);
+        } catch(err) { paymentNotice('还款操作未完整完成，请核对已还记录及浏览器存储后再试。'); console.error(err); }
+      };
+      break;
+    }
+    case 'skip-current': {
+      const amt = n(el.dataset.amount), name = el.dataset.name;
+      try { addStatusRecord('skip', { itemId:el.dataset.item, date:el.dataset.date, amount:amt, name, member:el.dataset.member }); paymentNotice('已暂缓本期提醒，债务及预计支出仍保留，可撤销。'); } catch(err){paymentNotice('保存失败，请检查浏览器存储。');}
+      break;
+    }
+    case 'undo-paid': removeStatusRecord('paid', el.dataset.key); break;
+    case 'undo-skip': removeStatusRecord('skip', el.dataset.key); break;
+    case 'undo-all-paid': removeStatusRecord('paid', '__ALL__'); break;
+    case 'undo-all-skip': removeStatusRecord('skip', '__ALL__'); break;
+    case 'toggle-month':
+      expandedMonthKey = expandedMonthKey === el.dataset.month ? null : el.dataset.month;
+      render();
+      break;
+    case 'toggle-month-card': {
+      const mk = el.dataset.month;
+      if(el.open) expandedMonthKey = mk;
+      else if(expandedMonthKey === mk) expandedMonthKey = null;
+      break;
+    }
+    case 'edit': openEditModal(id); break;
+    case 'del': delItem(id); break;
+    case 'extend': openExtendModal(id); break;
+    case 'close-edit': closeEditModal(); break;
+    case 'save-edit': saveEditModal(); break;
+    case 'close-extend': closeExtendModal(); break;
+    case 'save-extend': saveExtend(); break;
+    case 'add-modal-inst':
+    case 'add-exp-inst': {
+      const box = act === 'add-modal-inst' ? document.querySelector('#editBody .modal-inst-list') : document.getElementById('expInstList');
+      if(!box) return;
+      const idx = box.querySelectorAll('[data-inst-row]').length;
+      box.insertAdjacentHTML('beforeend', createInstRowHtml({ name:`分期 ${idx+1}`, amount:0, day:0, remainingTerms:12, repayMode:'equal' }, idx));
+      refreshInstSummary(box.closest('.inst-panel'));
+      break;
+    }
+    case 'close-reminder': document.getElementById('reminderModal').classList.remove('open'); break;
+    case 'open-glossary': document.getElementById('glossaryModal').classList.add('open'); break;
+    case 'close-glossary': document.getElementById('glossaryModal').classList.remove('open'); break;
+    case 'export': exportJson(); break;
+    case 'import': document.getElementById('importFile').click(); break;
+    case 'reset': resetData(); break;
+  }
+});
+
+['editModal','extendModal','reminderModal','glossaryModal'].forEach(mid => {
+  const m = document.getElementById(mid);
+  m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); });
+});
+
+['cashSelf','cashSpouse'].forEach((inpId, idx) => {
+  const memberKey = idx === 0 ? '本人' : '配偶';
+  const el = document.getElementById(inpId);
+  el.addEventListener('input', () => { db.cashByMember[memberKey] = n(el.value); updateCashSum(); });
+  el.addEventListener('change', () => { save(); render(); });
+});
+
+document.getElementById('memberFilter').addEventListener('change', render);
+
+document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + b.dataset.tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('horizonGroup').style.display = b.dataset.tab === 'overview' ? 'flex' : 'none';
+}));
+
+document.querySelectorAll('.seg-btn[data-h]').forEach(b => b.addEventListener('click', () => {
+  horizon = b.dataset.h;
+  document.querySelectorAll('.seg-btn[data-h]').forEach(x => x.classList.toggle('active', x === b));
+  render();
+}));
+
+document.querySelectorAll('#entryTabGroup .seg-btn').forEach(b => b.addEventListener('click', () => switchEntryTab(b.dataset.entry)));
+['eMode','eRepayMode'].forEach(id => document.getElementById(id).addEventListener('change', switchExpenseMode));
+document.getElementById('iFreq').addEventListener('change', switchIncomeFreq);
+document.getElementById('expInstList').addEventListener('input', () => refreshInstSummary(document.querySelector('#expenseForm .inst-panel')));
+document.getElementById('expenseForm').addEventListener('submit', addExpense);
+document.getElementById('incomeForm').addEventListener('submit', addIncome);
+document.getElementById('importFile').addEventListener('change', e => {
+  const f = e.target.files?.[0];
+  if(f) importJsonFile(f);
+  e.target.value = '';
+});
+
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if(document.getElementById('tab-overview').classList.contains('active')) render();
+  }, 200);
+});
+
+syncCash();
+switchEntryTab('expense');
+switchExpenseMode();
+switchIncomeFreq();
+render();
+</script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error);</script>
+</body>
+</html>
