@@ -1620,7 +1620,23 @@ function renderProgress(sim){
   `;
 }
 
+function institutionSnapshot(items){
+ const rows=items.filter(i=>i.kind==='expense'&&!i.isMortgage&&(i.mode==='credit_card'||/-OL$/i.test(i.name))).map(i=>{
+ const card=i.mode==='credit_card', insts=getInsts(i);
+ const known=card&&n(i.totalLimit)>0&&n(i.availableLimit)>=0&&n(i.availableLimit)<=n(i.totalLimit);
+ const amount=card?(known?n(i.totalLimit)-n(i.availableLimit):n(i.billed)+n(i.unbilled)):i.mode==='once_date'?n(i.amount):insts.length?insts.reduce((s,t)=>s+n(t.amount)*Math.max(0,n(t.remainingTerms)),0):n(i.amount)*Math.max(0,n(i.remainingTerms));
+ return {name:i.name,card,amount,known,principal:card?null:n(i.principal)||null,paid:!card&&(db.paidRecords||[]).some(r=>r.itemId===i.id)};
+ });
+ const sum=card=>rows.filter(r=>r.card===card).reduce((s,r)=>s+r.amount,0);
+ return {rows,cards:sum(true),loans:sum(false)};
+}
+function renderInstitutionSnapshot(){
+ const s=institutionSnapshot(db.items);let el=document.getElementById('institutionSnapshot');
+ if(!el){el=document.createElement('div');el.id='institutionSnapshot';el.className='card';document.getElementById('kpiGrid').after(el);}
+ el.innerHTML='<div class="card-title">机构债务核对 · 不含私人借贷及房贷</div><div class="kpi-grid"><div class="kpi-card"><div class="kpi-label">信用卡占用额度 / 暂计账单</div><div class="kpi-val mono">¥'+money0(s.cards)+'</div></div><div class="kpi-card"><div class="kpi-label">机构贷款剩余计划本息</div><div class="kpi-val mono">¥'+money0(s.loans)+'</div></div></div><div class="item-meta">混合口径暂计 ¥'+money0(s.cards+s.loans)+'，不是提前结清本金。信用卡分期不重复加到占用额度；缺失额度仅按账单暂计，零账单不代表无欠款。贷款已还记录与剩余期数需核对。</div><details><summary>逐笔核对</summary>'+s.rows.map(r=>'<div class="item-meta">'+esc(r.name)+' · ¥'+money0(r.amount)+(r.card&&!r.known?'（额度待核实）':r.paid?'（已还记录待核对期数）':'')+(r.principal?' · 登记本金 ¥'+money0(r.principal):'')+'</div>').join('')+'</details>';
+}
 function renderKPIs(sim, ctx){
+  renderInstitutionSnapshot();
   const fullMonths = sim.monthlySummaries.filter(m => !m.isPartial).slice(0, 3);
   const avgIncome = fullMonths.length ? fullMonths.reduce((s, m) => s + m.incomeTotal, 0) / fullMonths.length : 0;
   const monthlySurplus = avgIncome - sim.monthlyFixedOut;
@@ -1650,9 +1666,9 @@ function renderKPIs(sim, ctx){
       <div class="kpi-sub">${maxHardGap > 0 && worstMonth ? `到 ${esc(worstMonth.label)} 累计透支峰值` : (maxSoftGap > 0 ? `另有可协商缺口 ¥${money0(maxSoftGap)}` : '全程无硬缺口')}</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">当前非房贷债务</div>
+      <div class="kpi-label">非房贷计划应付款（含私人借贷）</div>
       <div class="kpi-val mono neg">¥${money0(sim.initialNonMortgageDebt)}</div>
-      <div class="kpi-sub">刚性 ¥${money0(sim.initDebtRigid)} · 可协商 ¥${money0(sim.initDebtFlexible)}</div>
+      <div class="kpi-sub">按排期估算，可能含利息或重复账单；不等于本金</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">固定月供后余额（未扣其他生活费）</div>
