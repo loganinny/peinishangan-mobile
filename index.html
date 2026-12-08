@@ -426,6 +426,7 @@ body{background:linear-gradient(160deg,#e8f0e9 0,#f5f6f2 440px);line-height:1.65
 
   <section id="tab-overview" class="panel active">
     <div class="kpi-grid" id="kpiGrid"></div>
+<div class="card" id="upgradePressure"></div><div class="card" id="upgradeDebt"></div>
 
     <div class="card" id="ccStrategyCard" style="display:none;">
       <div class="card-head">
@@ -1338,7 +1339,7 @@ function simulate(){
       });
     }
 
-    if(payoffInfo && cashFlowInfo && offset > payoffInfo.offset + 180) break;
+    if(payoffInfo && cashFlowInfo && remTotalDebt <= 0.005 && offset > payoffInfo.offset + 180) break;
   }
 
   if(curMonthObj) monthlySummaries.push(curMonthObj);
@@ -2162,7 +2163,7 @@ function renderLedgerItem(item, urgency){
           ${ledgerPeriods(item)}
           ${item.note ? `<div class="item-meta">${esc(item.note)}</div>` : ''}
         </div>
-        ${actCols()}
+        ${actCols(`<button class="act-btn" data-quick-spend="${esc(item.id)}">记一笔消费</button>`)}
       </div>`;
   }
 
@@ -2216,6 +2217,34 @@ function renderActionPlan(sim){
  el.innerHTML=`<div class="action-kicker">你的下一步 · 行动路线图</div><h2>压力有数字，改善也有数字。</h2><p>先保住生活与现金安全，再逐笔处理到期债务。下面是按当前筛选账目生成的行动参考，不代表已经获得展期或足额资金。</p><div class="action-grid"><div><h3>近期必须处理</h3><p>当前可动用现金：<b>¥${money(sim.startCash)}</b></p>${future.slice(0,5).map(i=>`<div class="action-row"><span>${esc(i.date)} · ${esc(i.name)}</span><b>¥${money(i.amount)}</b></div>`).join('')||'<p>暂无已登记的未来一次性到期款。</p>'}<p>先联系大额到期债权人确认书面方案；保留基本生活费，勿用新增高息债务掩盖缺口。</p></div><div><h3>看得见的减负</h3><p>按剩余分期期数估算，假设每期正常偿付、无新增借款：</p>${milestones.map(([t,a])=>{cumulative+=a;return `<div class="action-row"><span>完成 ${t} 期后</span><b>累计月供减少 ¥${money(cumulative)}</b></div>`}).join('')||'<p>暂无可计算的分期减负节点。</p>'}<p>仅统计已录入分期明细，不等于现金已转正。</p></div></div><h3>资金预警与行动</h3>${gaps.map(m=>`<div class="action-row"><span>${esc(m.label)} · 原模型预计累计缺口</span><b class="neg">¥${money(m.hardGap)}</b></div>`).join('')||'<p>原模型暂未显示硬缺口，仍需核对全部支出。</p>'}<p>今天：核对银行实际应还与已还记录。未来一周：确认收入到账日期、必要生活费及大额到期的协商选项。每次还款后更新账本。</p><details open class="adv"><summary>测算前需要核对的事项</summary><div class="adv-body">${warnings.map(w=>`<p>• ${esc(w)}</p>`).join('')}<p>本账本不构成金融建议；未确认的生活费、利息、逾期费用及新消费可能改变结果。预计结清不代表资金足够。</p></div></details><button class="btn-soft" onclick="document.querySelector('.nav-btn[data-tab=ledger]').click();document.querySelector('#tab-ledger').scrollIntoView({block:'start'})">去核对账本 →</button>`;
 }
 
+
+function renderUpgrade(sim){
+ const days=sim.daily90.slice(0,30), week=days.slice(0,7);
+ const worst=days.reduce((a,b)=>!a||b.bal<a.bal?b:a,null);
+ const gap=Math.max(0,...week.map(d=>-d.bal));
+ const events=sim.monthlySummaries.flatMap(m=>m.events||[]).filter(e=>e.amt<0);
+ const clashes=days.slice(0,29).map((d,i)=>({date:d.fullDate,total:d.dayOut+days[i+1].dayOut,both:d.dayOut>0&&days[i+1].dayOut>0})).filter(x=>x.both).sort((a,b)=>b.total-a.total).slice(0,3);
+ document.getElementById('upgradePressure').innerHTML='<div class="card-title">未来30天 · 逐日资金压力</div><div class="item-meta">按已登记收入和应付款预测；负数表示尚未解决的资金缺口，不代表已获得融资。</div><div class="item-meta">未来7天最大缺口 <b class="neg mono">¥'+money0(gap)+'</b> · 30天最低余额 '+(worst?esc(worst.fullDate)+' ¥'+money0(worst.bal):'--')+'</div><div class="stack">'+clashes.map(c=>'<div class="risk-note">'+esc(c.date)+' 起连续两天有扣款，合计 ¥'+money0(c.total)+'</div>').join('')+'</div><details><summary>展开逐日余额及收支</summary><div class="table-box"><table class="m-table"><thead><tr><th>日期</th><th>收入</th><th>应付</th><th>预计余额</th></tr></thead><tbody>'+days.map(d=>'<tr><td>'+esc(d.fullDate)+'</td><td>'+money0(d.dayInc)+'</td><td>'+money0(d.dayOut)+'</td><td class="'+(d.bal<0?'neg':'pos')+'">'+money0(d.bal)+'</td></tr>').join('')+'</tbody></table></div></details>';
+ const initial=sim.initialNonMortgageDebt;
+ const series=sim.monthlySeries;
+ const half=initial>0?series.find(d=>d.endDebt<=initial/2&&d.bal>=0):null;
+ const zero=initial>0?series.find(d=>d.endDebt<=0.005&&d.bal>=0):null;
+ const anyGap=series.some(d=>d.bal<0)||sim.daily90.some(d=>d.bal<0);
+ const qualified=anyGap||sim.hasUnscheduledDebt;
+ document.getElementById('upgradeDebt').innerHTML='<div class="card-title">上岸里程碑 · 非房贷</div><div class="item-meta">预计债务减半：<b>'+(initial<=0?'无已登记债务':half?esc(half.fullDate):'预测期内未达到')+'</b> · 预计清零：<b>'+(initial<=0?'无已登记债务':zero?esc(zero.fullDate):'预测期内未达到')+'</b></div><div class="item-meta">'+(qualified?'存在资金缺口或未排期债务，日期仅为计划情景，不能视为可实现承诺。':'按现有还款计划估算，未计未登记消费。')+'</div>';
+}
+function quickCardSpend(id){
+ const it=db.items.find(x=>x.id===id&&x.mode==='credit_card');if(!it)return;
+ const raw=prompt('新增未出账消费金额（元）');if(raw===null)return;
+ const amt=Number(raw);if(!Number.isFinite(amt)||amt<=0){alert('请输入有效金额');return;}
+ if(it.availableLimit!=null&&amt>n(it.availableLimit)){alert('超过已登记可用额度，请先核对银行账目。');return;}
+ const old=JSON.stringify(it);
+ it.unbilled=+(n(it.unbilled)+amt).toFixed(2);
+ if(it.availableLimit!=null)it.availableLimit=+(n(it.availableLimit)-amt).toFixed(2);
+ try{save();}catch(e){Object.assign(it,JSON.parse(old));alert('保存失败');return;}render();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-quick-spend]');if(b)quickCardSpend(b.dataset.quickSpend);});
+
 function render(){
   const member = getMember();
   const viewLabel = member === 'ALL' ? '家庭合并' : member;
@@ -2227,6 +2256,7 @@ function render(){
   renderActionPlan(sim);
   renderProgress(sim);
   renderKPIs(sim, ctx);
+  renderUpgrade(sim);
   renderConclusion(sim, viewLabel, ctx);
   renderCreditCardStrategy(sim.items);
   renderAlerts(alerts);
