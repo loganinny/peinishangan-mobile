@@ -387,7 +387,10 @@ body{background:linear-gradient(160deg,#e8f0e9 0,#f5f6f2 440px);line-height:1.65
 <link rel="manifest" href="./manifest.webmanifest?v=3">
 <link rel="icon" type="image/svg+xml" href="./icon.svg?v=3">
 <link rel="apple-touch-icon" href="./icon.svg?v=3">
-</head>
+<style>
+.nav-tabs .nav-btn span{display:none}.mobile-fold>summary{cursor:pointer;font-weight:700;padding:12px;color:var(--primary)}.mobile-fold[open]>summary{border-bottom:1px solid var(--border)}.mobile-fold{margin-bottom:14px}.ledger-group-title{margin-top:14px}.panel{min-width:0}
+@media(max-width:760px){body{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}.welcome{display:none}.nav-bar{background:transparent;border:0;padding:0;margin:0 0 10px}.nav-tabs{position:fixed;bottom:0;left:0;right:0;z-index:90;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#fff;border-top:1px solid var(--border);padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));box-shadow:0 -3px 16px #173f2f15}.nav-tabs .nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;min-height:54px;padding:4px;border-radius:12px}.nav-tabs .nav-btn span{display:block;font-size:22px;line-height:1}.nav-tabs .nav-btn.active{background:var(--primary-soft);color:var(--primary);box-shadow:none}.header-actions{gap:5px}.card{padding:13px;margin-bottom:12px}.item-card{flex-wrap:wrap}.act-col{width:100%}.f-group input,.f-group select{font-size:16px}.chart-scroll,.table-box{max-width:100%;overflow-x:auto}.header-inner{gap:8px}.sub{display:none}}
+</style></head>
 <body>
 
 <header>
@@ -407,8 +410,11 @@ body{background:linear-gradient(160deg,#e8f0e9 0,#f5f6f2 440px);line-height:1.65
 <main class="container"><section class="welcome" aria-label="欢迎"><div class="eyebrow">YOUR FINANCIAL COMPANION / 家庭财务规划</div><h1>把复杂的账，变成清晰的下一步。</h1><p>从今天手头的资金，到下一笔还款，再到未来的债务目标。先照顾好日常生活，再按自己的节奏逐步改善财务状况。</p><div class="welcome-meta"><span>本地账本 · 无需登录</span><span>金额单位：人民币</span><span>预测并非还款承诺</span></div></section>
   <div class="nav-bar">
     <div class="nav-tabs" aria-label="主要功能">
-      <button class="nav-btn active" data-tab="overview">财务总览</button>
-      <button class="nav-btn" data-tab="ledger">家庭账本</button>
+      <button class="nav-btn active" data-tab="overview"><span>⌂</span>总览</button>
+      <button class="nav-btn" data-tab="ledger"><span>≡</span>账本</button>
+      <button class="nav-btn" data-tab="cards"><span>▤</span>用卡</button>
+      <button class="nav-btn" data-tab="payments"><span>▦</span>还款</button>
+      <button class="nav-btn" data-tab="tools"><span>⋯</span>更多</button>
     </div>
     <div class="seg-group" id="horizonGroup">
       <button class="seg-btn active" data-h="all">全周期</button>
@@ -533,7 +539,7 @@ body{background:linear-gradient(160deg,#e8f0e9 0,#f5f6f2 440px);line-height:1.65
     </div>
   </section>
 
-  <section id="tab-ledger" class="panel">
+  <section id="tab-cards" class="panel"></section><section id="tab-payments" class="panel"></section><section id="tab-tools" class="panel"></section><section id="tab-ledger" class="panel">
     <div class="ledger-col">
       <div class="card">
         <div class="card-head">
@@ -2204,6 +2210,11 @@ function renderLedger(sim, alerts){
   alerts.forEach(a => { if(!urgMap[a.itemId] || a.level === 'red') urgMap[a.itemId] = a; });
 
   document.getElementById('ledgerListTitle').textContent = `当前账本（${getMember() === 'ALL' ? '家庭合并' : getMember()}）`;
+  const groups=[['信用卡',expenseItems.filter(i=>i.mode==='credit_card')],['网络贷款 / 分期',expenseItems.filter(i=>i.mode!=='credit_card'&&!i.isMortgage&&i.mode!=='once_date')],['私人借贷 / 单次支出',expenseItems.filter(i=>!i.isMortgage&&i.mode==='once_date')],['房贷',expenseItems.filter(i=>i.isMortgage)],['收入',incomeItems]];
+  const cardList=document.getElementById('mobileCardList');
+  if(cardList)cardList.innerHTML='<div class="card-title">信用卡管理</div>'+ (groups[0][1].map(it=>renderLedgerItem(it,urgMap[it.id])).join('')||'<div class="card-desc">暂无信用卡</div>');
+  document.getElementById('ledgerList').innerHTML=groups.map(([label,items])=>'<details class="mobile-fold" '+(label==='信用卡'?'':'open')+'><summary>'+label+'（'+items.length+'）</summary>'+ (items.map(it=>renderLedgerItem(it,urgMap[it.id])).join('')||'<div class="card-desc">暂无账目</div>')+'</details>').join('');
+  return;
   document.getElementById('ledgerList').innerHTML = `
     <div class="ledger-group-title">支出 / 债务（${expenseItems.length}）</div>
     ${expenseItems.length ? expenseItems.map(it => renderLedgerItem(it, urgMap[it.id])).join('') : '<div class="card-desc">暂无支出</div>'}
@@ -2761,11 +2772,31 @@ document.addEventListener('click', e => {
 
 document.getElementById('memberFilter').addEventListener('change', render);
 
+function organizeMobile(){
+ const by=id=>document.getElementById(id), move=(id,to)=>{const e=by(id);if(e)by(to).append(e);};
+ const overview=by('tab-overview'), ledger=by('tab-ledger'), cards=by('tab-cards'), payments=by('tab-payments'), tools=by('tab-tools');
+ const kpi=by('kpiGrid');overview.prepend(kpi);
+ for(const id of ['progressBanner','conclusionCard','actionPlan'])move(id,'tab-overview');
+ overview.insertBefore(by('actionPlan'),by('upgradePressure'));
+ move('alertBanner','tab-payments');move('upgradePressure','tab-payments');move('ccStrategyCard','tab-cards');
+ const cardList=document.createElement('div');cardList.id='mobileCardList';cardList.className='card';cards.prepend(cardList);
+ const scan=document.createElement('div');scan.className='card';scan.innerHTML='<div class="card-title">账单扫描</div><div class="card-desc">拍照识别功能尚未上线；目前可手动更新账单。</div>';cards.prepend(scan);
+ const entry=ledger.querySelector('.ledger-col > .card');const fold=document.createElement('details');fold.className='mobile-fold';fold.innerHTML='<summary>＋ 添加账目</summary>';entry.before(fold);fold.append(entry);
+ const list=by('ledgerList');const listCard=list.closest('.card');ledger.querySelector('.ledger-col').prepend(listCard);
+ const records=by('paidRecordsBox');payments.append(records);
+ const pool=by('fundPool');listCard.append(pool);
+ for(const id of ['scenarioDate','aprP']){const e=by(id);if(e)tools.append(e.closest('.card'));}
+ const footer=document.querySelector('footer.data-footer');tools.append(footer);
+ const note=Array.from(document.querySelectorAll('main > .card')).find(e=>e.textContent.startsWith('账单口径升级'));if(note)tools.prepend(note);
+ const horizon=by('horizonGroup');overview.prepend(horizon);
+}
+organizeMobile();
 document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.getElementById('tab-' + b.dataset.tab).classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x === b));
   document.getElementById('horizonGroup').style.display = b.dataset.tab === 'overview' ? 'flex' : 'none';
+  window.scrollTo(0,0); render();
 }));
 
 document.querySelectorAll('.seg-btn[data-h]').forEach(b => b.addEventListener('click', () => {
