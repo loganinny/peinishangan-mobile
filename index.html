@@ -406,6 +406,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 #tab-tools>.card{max-width:none}
 #tab-tools>.card>.f-group{max-width:560px}
 }
+</style><style>
+#globalEntry{position:fixed;right:24px;bottom:24px;z-index:95;background:#173f2f;color:white;border:0;border-radius:28px;padding:14px 20px;font-weight:700;box-shadow:0 4px 18px #173f2f40;cursor:pointer}#entryMenu{border:1px solid #dce5df;border-radius:18px;padding:22px;width:min(90vw,420px);color:var(--text);background:white}#entryMenu::backdrop{background:#142c2855}.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.quick-grid button{min-height:52px;border:1px solid #dce5df;border-radius:10px;background:#edf5ef;color:#173f2f;font-weight:700}#entryFold{scroll-margin-top:16px}@media(max-width:760px){#globalEntry{bottom:calc(76px + env(safe-area-inset-bottom,0px));right:16px}}
 </style></head>
 <body>
 
@@ -2229,7 +2231,7 @@ function renderLedger(sim, alerts){
   const groups=[['信用卡',expenseItems.filter(i=>i.mode==='credit_card')],['网络贷款 / 分期',expenseItems.filter(i=>i.mode!=='credit_card'&&!i.isMortgage&&i.mode!=='once_date')],['私人借贷 / 单次支出',expenseItems.filter(i=>!i.isMortgage&&i.mode==='once_date')],['房贷',expenseItems.filter(i=>i.isMortgage)],['收入',incomeItems]];
   const cardList=document.getElementById('mobileCardList');
   if(cardList)cardList.innerHTML='<div class="card-title">信用卡管理</div>'+ (groups[0][1].map(it=>renderLedgerItem(it,urgMap[it.id])).join('')||'<div class="card-desc">暂无信用卡</div>');
-  document.getElementById('ledgerList').innerHTML=groups.map(([label,items])=>'<details class="mobile-fold" '+(label==='信用卡'?'':'open')+'><summary>'+label+'（'+items.length+'）</summary>'+ (items.map(it=>renderLedgerItem(it,urgMap[it.id])).join('')||'<div class="card-desc">暂无账目</div>')+'</details>').join('');
+  document.getElementById('ledgerList').innerHTML=groups.map(([label,items])=>'<details class="mobile-fold" '+(label==='信用卡'?'':'open')+'><summary>'+label+'（'+items.length+'）</summary>'+ ((label==='信用卡'?'<button class="btn-soft" onclick="document.querySelector(\'.nav-btn[data-tab=cards]\').click()">查看信用卡管理（'+items.length+'张）</button>':items.map(it=>renderLedgerItem(it,urgMap[it.id])).join(''))||'<div class="card-desc">暂无账目</div>')+'</details>').join('');
   return;
   document.getElementById('ledgerList').innerHTML = `
     <div class="ledger-group-title">支出 / 债务（${expenseItems.length}）</div>
@@ -2796,11 +2798,22 @@ function organizeMobile(){
  overview.insertBefore(by('actionPlan'),by('upgradePressure'));
  move('alertBanner','tab-payments');move('upgradePressure','tab-payments');move('ccStrategyCard','tab-cards');
  const cardList=document.createElement('div');cardList.id='mobileCardList';cardList.className='card';cards.prepend(cardList);
- const scan=document.createElement('div');scan.className='card';scan.innerHTML='<div class="card-title">账单扫描</div><div class="card-desc">拍照识别功能尚未上线；目前可手动更新账单。</div>';cards.prepend(scan);
- const entry=ledger.querySelector('.ledger-col > .card');const fold=document.createElement('details');fold.className='mobile-fold';fold.innerHTML='<summary>＋ 添加账目</summary>';entry.before(fold);fold.append(entry);
- const list=by('ledgerList');const listCard=list.closest('.card');ledger.querySelector('.ledger-col').prepend(listCard);
+ 
+ const entry=ledger.querySelector('.ledger-col > .card');const fold=document.createElement('details');fold.id='entryFold';fold.className='mobile-fold';fold.innerHTML='<summary>＋ 添加账目</summary>';entry.before(fold);fold.append(entry);
+ const list=by('ledgerList');const listCard=list.closest('.card');ledger.querySelector('.ledger-col').prepend(fold);
  const records=by('paidRecordsBox');payments.append(records);
  const pool=by('fundPool');listCard.append(pool);
+ const payoff=by('payoffList').closest('.card');payments.append(payoff);
+ const monthly=by('monthTableBody').closest('.card');payments.append(monthly);
+ const gap=by('gapSvg').closest('.card');const road=by('roadSvg').closest('.card');
+ const charts=gap.closest('.two-col');overview.append(road);const detail=document.createElement('details');detail.className='mobile-fold';detail.innerHTML='<summary>查看备用现金流柱状图</summary>';detail.append(gap);payments.append(detail);if(charts)charts.remove();
+ const analysis=document.createElement('details');analysis.className='mobile-fold';analysis.innerHTML='<summary>详细财务分析与行动建议</summary>';analysis.append(by('conclusionCard'),by('actionPlan'));overview.append(analysis);
+ const progress=by('progressBanner');const milestones=by('upgradeDebt');milestones.prepend(progress);
+ const quick=document.createElement('button');quick.type='button';quick.id='globalEntry';quick.textContent='＋ 记一笔';quick.setAttribute('aria-label','新增账目');document.body.append(quick);
+ const menu=document.createElement('dialog');menu.id='entryMenu';menu.innerHTML='<div class="card-title">记一笔</div><div class="quick-grid"><button data-quick="income">新增收入</button><button data-quick="expense">新增支出 / 债务</button><button data-quick="card">信用卡消费</button><button data-quick="payment">记录还款</button></div><button class="btn-soft" data-quick="close">取消</button>';document.body.append(menu);
+ quick.onclick=()=>{if(menu.showModal)menu.showModal();else menu.setAttribute('open','');};
+ menu.addEventListener('click',e=>{const mode=e.target.dataset.quick;if(!mode)return;if(menu.close)menu.close();else menu.removeAttribute('open');if(mode==='close')return;const tab=mode==='card'?'cards':mode==='payment'?'payments':'ledger';document.querySelector('.nav-btn[data-tab="'+tab+'"]').click();if(tab==='ledger'){fold.open=true;switchEntryTab(mode);fold.scrollIntoView({block:'start'});} });
+
  for(const id of ['scenarioDate','aprP']){const e=by(id);if(e)tools.append(e.closest('.card'));}
  const footer=document.querySelector('footer.data-footer');tools.append(footer);
  const note=Array.from(document.querySelectorAll('main > .card')).find(e=>e.textContent.startsWith('账单口径升级'));if(note)tools.prepend(note);
