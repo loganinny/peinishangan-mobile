@@ -390,6 +390,22 @@ body{background:linear-gradient(160deg,#e8f0e9 0,#f5f6f2 440px);line-height:1.65
 <style>
 .nav-tabs .nav-btn span{display:none}.mobile-fold>summary{cursor:pointer;font-weight:700;padding:12px;color:var(--primary)}.mobile-fold[open]>summary{border-bottom:1px solid var(--border)}.mobile-fold{margin-bottom:14px}.ledger-group-title{margin-top:14px}.panel{min-width:0}
 @media(max-width:760px){body{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}.welcome{display:none}.nav-bar{background:transparent;border:0;padding:0;margin:0 0 10px}.nav-tabs{position:fixed;bottom:0;left:0;right:0;z-index:90;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;background:#fff;border-top:1px solid var(--border);padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));box-shadow:0 -3px 16px #173f2f15}.nav-tabs .nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;min-height:54px;padding:4px;border-radius:12px}.nav-tabs .nav-btn span{display:block;font-size:22px;line-height:1}.nav-tabs .nav-btn.active{background:var(--primary-soft);color:var(--primary);box-shadow:none}.header-actions{gap:5px}.card{padding:13px;margin-bottom:12px}.item-card{flex-wrap:wrap}.act-col{width:100%}.f-group input,.f-group select{font-size:16px}.chart-scroll,.table-box{max-width:100%;overflow-x:auto}.header-inner{gap:8px}.sub{display:none}}
+</style><style id="desktop-layout-v35">
+html{overflow-y:scroll;scrollbar-gutter:stable}
+.container,.header-inner{width:100%;max-width:1280px;margin-inline:auto;box-sizing:border-box}
+.panel.active{width:100%;min-width:0;box-sizing:border-box}
+.panel>.card,.panel>.two-col,.panel>.ledger-col{width:100%;min-width:0;box-sizing:border-box}
+#tab-tools footer.data-footer{width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box}
+@media(min-width:761px){
+.nav-bar{display:block;width:100%;box-sizing:border-box}
+.nav-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:8px}
+.nav-tabs .nav-btn{width:100%;min-width:0;min-height:48px;text-align:center;box-sizing:border-box}
+#tab-overview #horizonGroup{width:max-content;max-width:100%;margin-bottom:14px}
+#tab-ledger .ledger-col{grid-template-columns:minmax(0,1fr);gap:16px}
+#tab-cards .cc-plan-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#tab-tools>.card{max-width:none}
+#tab-tools>.card>.f-group{max-width:560px}
+}
 </style></head>
 <body>
 
