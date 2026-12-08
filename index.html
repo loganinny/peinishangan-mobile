@@ -426,7 +426,7 @@ body{background:linear-gradient(160deg,#e8f0e9 0,#f5f6f2 440px);line-height:1.65
 
   <section id="tab-overview" class="panel active">
     <div class="kpi-grid" id="kpiGrid"></div>
-<div class="card" id="upgradePressure"></div><div class="card" id="upgradeDebt"></div>
+<div class="card" id="upgradePressure"></div><div class="card" id="upgradeDebt"></div><div class="card"><div class="card-title">额外收入情景对照</div><div class="item-meta">仅模拟现金余额，不自动提前还款，不写入账本。</div><div class="f-group"><label>假设到账日期</label><input type="date" id="scenarioDate"></div><div class="f-group"><label>假设到账金额</label><input type="number" min="0" id="scenarioAmt"></div><button class="btn-soft" onclick="compareScenario()">对照预测</button><div id="scenarioResult"></div></div><div class="card"><div class="card-title">等额本息利率估算</div><div class="item-meta">不含额外费用；本金、月供、剩余期数须对应同一时点。</div><div class="f-group"><label>剩余本金</label><input type="number" id="aprP"></div><div class="f-group"><label>月供</label><input type="number" id="aprM"></div><div class="f-group"><label>剩余期数</label><input type="number" id="aprN"></div><button class="btn-soft" onclick="estimateAprUI()">估算年化</button><div id="aprResult"></div></div>
 
     <div class="card" id="ccStrategyCard" style="display:none;">
       <div class="card-head">
@@ -1105,6 +1105,11 @@ function poolBalance(member=getMember()){
 function incomeScheduled(i,d){
   if(i.freq==='monthly') return matchesMonthlyDay(d,i.day);
   if(i.freq==='once_date') return i.date===fmtDate(d);
+  if(['quarterly','semiannual'].includes(i.freq)&&/^\d{4}-\d{2}-\d{2}$/.test(i.date||'')){
+    const start=new Date(i.date+'T00:00:00');
+    const months=(d.getFullYear()-start.getFullYear())*12+d.getMonth()-start.getMonth();
+    return months>=0&&months%(i.freq==='quarterly'?3:6)===0&&d.getDate()===Math.min(start.getDate(),daysInMonth(d.getFullYear(),d.getMonth()));
+  }
   const anchor=new Date((i.poolAnchor||db.poolAnchor||'2026-12-06')+'T00:00:00');
   const days=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(anchor.getFullYear(),anchor.getMonth(),anchor.getDate()))/86400000);
   const cycle=i.freq==='quarterly'?90:i.freq==='semiannual'?180:0;
@@ -1133,7 +1138,7 @@ function openReceipt(id){
   };
 }
 function undoReceipt(id){const old=db.poolReceipts||[];db.poolReceipts=old.filter(r=>r.id!==id);try{save();}catch(e){db.poolReceipts=old;paymentNotice('撤销失败');return;}render();}
-function simulate(){
+function simulate(extra=null){
   const rawStartCash = getRawStartCash();
   const paidRecords = getPaidRecords();
   const paidTotal = paidRecords.reduce((s, r) => s + n(r.amount), 0);
@@ -1221,6 +1226,10 @@ function simulate(){
       }
     });
 
+    if(extra&&extra.date===ymd&&extra.amount>0){
+      bal=+(bal+extra.amount).toFixed(2);dayInc=+(dayInc+extra.amount).toFixed(2);
+      curMonthObj.events.push({date:ymd,name:'假设额外到账',amt:extra.amount,flexible:false});
+    }
     units.forEach(u => {
       let pay = 0, principalPart = 0, hit = false, scheduledDate = ymd;
 
@@ -2212,12 +2221,30 @@ function renderActionPlan(sim){
  const gaps=sim.monthlySummaries.filter(m=>m.hardGap>0).slice(0,3);
  const warnings=[]; if(items.some(i=>i.isMortgage&&!i.day))warnings.push('房贷扣款日缺失：该笔月供可能未进入逐日现金流。');
  if(items.some(i=>i.mode==='credit_card'&&getInsts(i).length))warnings.push('信用卡账单可能已包含当期分期，需逐卡核对，避免重复计算。');
- if(items.some(i=>i.kind==='income'&&['quarterly','semiannual'].includes(i.freq)))warnings.push('季度收入按原程序相对天数推算，需确认真实到账日期。');
+ if(items.some(i=>i.kind==='income'&&['quarterly','semiannual'].includes(i.freq)&&!i.date))warnings.push('季度收入按原程序相对天数推算，需确认真实到账日期。');
  if(items.some(i=>i.mode==='credit_card'&&n(i.billed)>0))warnings.push('已出账单需核对是否逾期或已付；原模型从今天开始推算，可能漏掉过去到期款。');
  el.innerHTML=`<div class="action-kicker">你的下一步 · 行动路线图</div><h2>压力有数字，改善也有数字。</h2><p>先保住生活与现金安全，再逐笔处理到期债务。下面是按当前筛选账目生成的行动参考，不代表已经获得展期或足额资金。</p><div class="action-grid"><div><h3>近期必须处理</h3><p>当前可动用现金：<b>¥${money(sim.startCash)}</b></p>${future.slice(0,5).map(i=>`<div class="action-row"><span>${esc(i.date)} · ${esc(i.name)}</span><b>¥${money(i.amount)}</b></div>`).join('')||'<p>暂无已登记的未来一次性到期款。</p>'}<p>先联系大额到期债权人确认书面方案；保留基本生活费，勿用新增高息债务掩盖缺口。</p></div><div><h3>看得见的减负</h3><p>按剩余分期期数估算，假设每期正常偿付、无新增借款：</p>${milestones.map(([t,a])=>{cumulative+=a;return `<div class="action-row"><span>完成 ${t} 期后</span><b>累计月供减少 ¥${money(cumulative)}</b></div>`}).join('')||'<p>暂无可计算的分期减负节点。</p>'}<p>仅统计已录入分期明细，不等于现金已转正。</p></div></div><h3>资金预警与行动</h3>${gaps.map(m=>`<div class="action-row"><span>${esc(m.label)} · 原模型预计累计缺口</span><b class="neg">¥${money(m.hardGap)}</b></div>`).join('')||'<p>原模型暂未显示硬缺口，仍需核对全部支出。</p>'}<p>今天：核对银行实际应还与已还记录。未来一周：确认收入到账日期、必要生活费及大额到期的协商选项。每次还款后更新账本。</p><details open class="adv"><summary>测算前需要核对的事项</summary><div class="adv-body">${warnings.map(w=>`<p>• ${esc(w)}</p>`).join('')}<p>本账本不构成金融建议；未确认的生活费、利息、逾期费用及新消费可能改变结果。预计结清不代表资金足够。</p></div></details><button class="btn-soft" onclick="document.querySelector('.nav-btn[data-tab=ledger]').click();document.querySelector('#tab-ledger').scrollIntoView({block:'start'})">去核对账本 →</button>`;
 }
 
 
+function estimateAprUI(){
+ const p=Number(document.getElementById('aprP').value),m=Number(document.getElementById('aprM').value),n=Number(document.getElementById('aprN').value);
+ const out=document.getElementById('aprResult');
+ if(!(p>0&&m>0&&Number.isInteger(n)&&n>0&&n<=1200)||m*n<p-0.01){out.textContent='输入不一致，无法估算';return;}
+ if(Math.abs(m*n-p)<0.01){out.textContent='名义年化约 0%';return;}
+ const payment=r=>p*r/(-Math.expm1(-n*Math.log1p(r)));
+ let lo=0,hi=1;while(payment(hi)<m&&hi<1024)hi*=2;
+ if(payment(hi)<m){out.textContent='超出估算范围';return;}
+ for(let j=0;j<80;j++){const mid=(lo+hi)/2;if(payment(mid)>m)hi=mid;else lo=mid;}
+ out.textContent='名义年化约 '+((lo+hi)*600).toFixed(2)+'%（不含额外费用）';
+}
+function compareScenario(){
+ const date=document.getElementById('scenarioDate').value,amount=Number(document.getElementById('scenarioAmt').value),out=document.getElementById('scenarioResult');
+ if(!date||date<fmtDate(new Date())||!Number.isFinite(amount)||amount<=0){out.textContent='请输入未来到账日期和正数金额';return;}
+ const base=simulate(),alt=simulate({date,amount});
+ const rows=base.monthlySeries.slice(0,24).map(d=>{const a=alt.monthlySeries.find(x=>x.fullDate===d.fullDate);return a?{d,a}:null;}).filter(Boolean);
+ out.innerHTML='<div class="table-box"><table class="m-table"><thead><tr><th>月份</th><th>原余额</th><th>情景余额</th></tr></thead><tbody>'+rows.map(({d,a})=>'<tr><td>'+esc(d.fullDate)+'</td><td>'+money0(d.bal)+'</td><td>'+money0(a.bal)+'</td></tr>').join('')+'</tbody></table></div><div class="item-meta">仅比较未来24个月现金；未模拟额外提前还本。</div>';
+}
 function renderUpgrade(sim){
  const days=sim.daily90.slice(0,30), week=days.slice(0,7);
  const worst=days.reduce((a,b)=>!a||b.bal<a.bal?b:a,null);
@@ -2381,8 +2408,8 @@ function switchIncomeFreq(){
   const freq = document.getElementById('iFreq').value;
   const isOnce = freq === 'once_date';
   const isInterval = freq === 'quarterly' || freq === 'semiannual';
-  document.getElementById('iDateBox').style.display = isOnce ? 'flex' : 'none';
-  document.getElementById('iDayBox').style.display = isOnce ? 'none' : 'flex';
+  document.getElementById('iDateBox').style.display = (isOnce || isInterval) ? 'flex' : 'none';
+  document.getElementById('iDayBox').style.display = (isOnce || isInterval) ? 'none' : 'flex';
   document.getElementById('iDayLabel').textContent = isInterval ? '距离下次到账还有多少天（1~365）' : '每月几号（1~31）';
   document.getElementById('iDay').max = isInterval ? '365' : '31';
 }
@@ -2471,7 +2498,7 @@ function openEditModal(id){
   if(it.kind === 'income'){
     body = `${commonTop}
       <div class="f-group"><label>金额（元）</label><input type="number" step="0.01" id="edAmount" value="${n(it.amount)}" inputmode="decimal" /></div>
-      <div class="f-group"><label>每月几号 / 天数</label><input type="number" min="0" id="edDay" value="${n(it.day)}" inputmode="numeric" /></div>${commonBot}`;
+      <div class="f-group"><label>每月几号 / 天数</label><input type="number" min="0" id="edDay" value="${n(it.day)}" inputmode="numeric" /></div>${["quarterly","semiannual","once_date"].includes(it.freq)?`<div class="f-group full"><label>首次/下次实际到账日期（季付按自然月）</label><input type="date" id="edIncomeDate" value="${esc(it.date||"")}"/></div>`:""}${commonBot}`;
   } else if(it.mode === 'credit_card'){
     const availVal = (it.availableLimit == null || it.availableLimit === undefined) ? '' : n(it.availableLimit);
     body = `${commonTop}
@@ -2525,6 +2552,7 @@ function saveEditModal(){
   if(it.kind === 'income'){
     it.amount = n(document.getElementById('edAmount')?.value);
     it.day = n(document.getElementById('edDay')?.value);
+    if(document.getElementById('edIncomeDate'))it.date=document.getElementById('edIncomeDate').value;
   } else if(it.mode === 'credit_card'){
     it.totalLimit = n(document.getElementById('edTotal')?.value);
     const availRaw = document.getElementById('edAvail')?.value.trim();
